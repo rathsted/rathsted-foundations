@@ -20,6 +20,10 @@ resources:
   - resources/good-pod.yaml
   - resources/good-pod-localhost.yaml
   - resources/bad-no-probes.yaml
+  - resources/bad-no-probes-with-init.yaml
+  - resources/good-pod-init-no-probes.yaml
+  - resources/good-pod-sidecar-no-probes.yaml
+  - resources/good-deployment-init-no-probes.yaml
   - resources/bad-no-probes-explicit-always.yaml
   - resources/run-to-completion-pod.yaml
   - resources/bad-host-namespaces.yaml
@@ -166,6 +170,32 @@ results:
     resources:
       - run-to-completion-pod
     kind: Pod
+    result: pass
+
+  # --- init containers: Kubernetes rejects probes on plain init containers ---
+  - policy: require-probes
+    rule: liveness-readiness
+    resources:
+      - good-pod-init-no-probes
+    kind: Pod
+    result: pass
+  - policy: require-probes
+    rule: liveness-readiness
+    resources:
+      - good-pod-sidecar-no-probes
+    kind: Pod
+    result: pass
+  - policy: require-probes
+    rule: liveness-readiness
+    resources:
+      - bad-no-probes-with-init
+    kind: Pod
+    result: fail
+  - policy: require-probes
+    rule: autogen-liveness-readiness
+    resources:
+      - good-deployment-init-no-probes
+    kind: Deployment
     result: pass
 
   # --- bad-no-probes: passes everything except probes ---

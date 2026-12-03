@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [2.2.2] — 2026-12-03
+
+### Fixed
+- `require-probes` no longer demands liveness and readiness probes on init and
+  ephemeral containers. Kubernetes rejects probes there, so any workload with a
+  plain init container could never be admitted. Regular containers still must
+  carry both probes.
+
 ## [2.2.1] — 2026-11-26
 
 ### Changed

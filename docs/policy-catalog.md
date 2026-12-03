@@ -110,6 +110,9 @@ Policy:
 
 What it enforces:
 - containers must have liveness and readiness probes
+- only `spec.containers` is checked: init (including sidecar) and ephemeral containers are not, since
+  Kubernetes rejects probes on plain init and ephemeral containers; run-to-completion pods
+  (`restartPolicy` other than `Always`) are exempt
 
 Good when:
 - you want healthier rolling updates and clearer workload status

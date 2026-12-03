@@ -58,7 +58,7 @@ These run from the private release source and are not in this repository. They a
 
 **On-demand (maintainer)**:
 
-- **Policy bypass testing** — After changing Kyverno policies, manually test with init containers and ephemeral containers to confirm they are covered. Use `kubectl run --image=... --overrides='...'` with initContainer specs.
+- **Policy bypass testing** — After changing Kyverno policies, manually test with init containers and ephemeral containers to confirm they are covered (except `require-probes`, which checks regular containers only). Use `kubectl run --image=... --overrides='...'` with initContainer specs.
 - **Public repo review** (maintainer) — After publishing a new release, clone the public repo fresh and review as a new visitor. Check for leaked private files, broken links, and professionalism.
 - **Supply chain signing flow** — After changing cosign/signing workflows, test end-to-end: sign an image, verify the signature, generate SBOM, verify SBOM.
 

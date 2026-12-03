@@ -45,6 +45,8 @@ spec:
             operator: Equals
             value: Always
       validate:
+        # Only `containers` are checked: Kubernetes rejects probes on plain init
+        # containers and on ephemeral containers (sidecars may have them but need not).
         message: "livenessProbe and readinessProbe are required"
         anyPattern:
           - spec:
@@ -57,24 +59,6 @@ spec:
                     httpGet:
                       path: "?*"
                       port: "*"
-              =(initContainers):
-                - livenessProbe:
-                    httpGet:
-                      path: "?*"
-                      port: "*"
-                  readinessProbe:
-                    httpGet:
-                      path: "?*"
-                      port: "*"
-              =(ephemeralContainers):
-                - livenessProbe:
-                    httpGet:
-                      path: "?*"
-                      port: "*"
-                  readinessProbe:
-                    httpGet:
-                      path: "?*"
-                      port: "*"
           - spec:
               containers:
                 - livenessProbe:
@@ -83,36 +67,8 @@ spec:
                   readinessProbe:
                     tcpSocket:
                       port: "*"
-              =(initContainers):
-                - livenessProbe:
-                    tcpSocket:
-                      port: "*"
-                  readinessProbe:
-                    tcpSocket:
-                      port: "*"
-              =(ephemeralContainers):
-                - livenessProbe:
-                    tcpSocket:
-                      port: "*"
-                  readinessProbe:
-                    tcpSocket:
-                      port: "*"
           - spec:
               containers:
-                - livenessProbe:
-                    exec:
-                      command: "?*"
-                  readinessProbe:
-                    exec:
-                      command: "?*"
-              =(initContainers):
-                - livenessProbe:
-                    exec:
-                      command: "?*"
-                  readinessProbe:
-                    exec:
-                      command: "?*"
-              =(ephemeralContainers):
                 - livenessProbe:
                     exec:
                       command: "?*"

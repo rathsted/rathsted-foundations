@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-11-26T22:39:43Z",
+  "timestamp": "2026-12-03T23:24:24Z",
   "source": "https://github.com/rathsted/rathsted-foundations.git",
   "arch": "arm64",
   "backend": "orbstack",
-  "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
-  "commit_dirty": true,
+  "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
+  "commit_dirty": false,
   "parallel": true,
   "passed": 17,
   "failed": 0,
@@ -38,16 +38,16 @@
   },
   "pin_change_age_days": {
     "current": {
-      "k3s": 55,
-      "kyverno": 55,
-      "flux": 55,
-      "pin_set": 55
+      "k3s": 62,
+      "kyverno": 62,
+      "flux": 62,
+      "pin_set": 62
     },
     "previous": {
-      "k3s": 55,
-      "kyverno": 55,
-      "flux": 55,
-      "pin_set": 55
+      "k3s": 62,
+      "kyverno": 62,
+      "flux": 62,
+      "pin_set": 62
     }
   },
   "pin_change_count_180d": {
@@ -66,8 +66,8 @@
     {
       "image": "debian:12",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -81,8 +81,8 @@
     {
       "image": "debian:12-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -96,8 +96,8 @@
     {
       "image": "debian:13",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -111,8 +111,8 @@
     {
       "image": "debian:13-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -126,8 +126,8 @@
     {
       "image": "rocky:9",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -141,8 +141,8 @@
     {
       "image": "rocky:9-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -156,9 +156,9 @@
     {
       "image": "rocky:10",
       "status": "passed",
-      "timestamp": "2026-11-26T22:39:43Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
-      "commit_dirty": true,
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
+      "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
       "pins": {
@@ -171,8 +171,8 @@
     {
       "image": "rocky:10-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T23:24:24Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -186,8 +186,8 @@
     {
       "image": "ubuntu:22.04",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -201,8 +201,8 @@
     {
       "image": "ubuntu:22.04-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -216,8 +216,8 @@
     {
       "image": "ubuntu:24.04",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -231,8 +231,8 @@
     {
       "image": "ubuntu:24.04-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -246,8 +246,8 @@
     {
       "image": "ubuntu:26.04",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -261,8 +261,8 @@
     {
       "image": "ubuntu:26.04-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -276,8 +276,8 @@
     {
       "image": "ubuntu:26.04-cis",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -291,8 +291,8 @@
     {
       "image": "ubuntu:26.04-cis-prev",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",
@@ -306,8 +306,8 @@
     {
       "image": "ubuntu:24.04-cis",
       "status": "passed",
-      "timestamp": "2026-11-26T21:51:58Z",
-      "commit": "32a02ec62e77198610bcfb2507d9c7399c04ec83",
+      "timestamp": "2026-12-03T21:37:46Z",
+      "commit": "6892623f770361900d488dc5e81262bd5caf67f9",
       "commit_dirty": false,
       "arch": "arm64",
       "backend": "orbstack",

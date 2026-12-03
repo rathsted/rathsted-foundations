@@ -14,3 +14,4 @@ config/customer.env
 config/rendered/
 *.log
 .gh-config/
+/.worktrees/
