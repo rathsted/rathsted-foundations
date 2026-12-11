@@ -112,6 +112,47 @@ NetworkPolicies editable by anyone with write access to NetworkPolicy resources.
 
 ---
 
+## 6. Kyverno v1.19 No Longer Receives Upstream Patches
+
+**Current state:** Foundations 2.x pins Kyverno v1.19.1. The Kyverno project patches only
+its latest minor release, and v1.20 was released in November 2026, so v1.19 gets no
+further community fixes, security fixes included.
+
+**Why 2.x does not move:** Kyverno v1.20 no longer runs `kyverno.io` `ClusterPolicy`
+resources, the format every Foundations 2.x policy and exception uses. Moving needs the
+policies rewritten in Kyverno's `policies.kyverno.io` types, which changes policy names
+and the exception format. That is a breaking change and ships as Foundations 3.0.
+
+**Risk:** A vulnerability found in Kyverno v1.19 after November 2026 will not be fixed
+in a v1.19 release. Kyverno is the admission controller that enforces every policy here.
+
+**Mitigations:**
+- The Kyverno images are pinned and pulled from `ghcr.io/kyverno/`; nothing updates them
+  silently.
+- Watch the Kyverno security advisories; if one affects v1.19, treat the 3.0 upgrade as
+  urgent.
+
+**Re-evaluate:** Resolved by upgrading to Foundations 3.0. No further 2.x minor releases
+are planned.
+
+## 7. Our Own Signed Image Was Denied Under Enforce (2.0.0 to 2.2.2)
+
+**Risk (fixed):** In 2.0.0 to 2.2.2, `require-signed-images` in Enforce denied our own
+`ghcr.io/rathsted/*` images. cosign 3 signs in the bundle format, and the Kyverno 1.19.1
+ClusterPolicy `verifyImages` only reads the legacy `.sig` tag, so it reported
+`no signatures found`. Images outside `ghcr.io/rathsted/*` were not affected.
+
+**Fix:** `make sign` and the release workflow now sign twice, once in the bundle format
+(read by the CEL policy) and once in the legacy format (read by the ClusterPolicy).
+An admission test on kind with Kyverno, run in the maintainers' CI, admits a signed image and
+denies an unsigned one. The owner re-signs the existing `foundations-demo` tags in the legacy
+format; until that is done, the published tags stay denied.
+
+**Re-evaluate:** Drop the second signature once 2.x is retired; the 3.0 CEL policy reads
+the bundle format.
+
+---
+
 ## Summary
 
 | # | Risk | Severity | Status | Mitigation |
@@ -121,3 +162,5 @@ NetworkPolicies editable by anyone with write access to NetworkPolicy resources.
 | 3 | Cosign key in repo | Low | Accepted | Encrypted, excluded from public, rotation documented |
 | 4 | Signed-image test uses tag, not digest | Low | Accepted | Cosign signature binds to digest; tag-shift without matching signature still rejected at admission |
 | 5 | PolicyExceptions scoped to `kyverno` namespace | Low (single-operator); High if namespace-admin delegated | Mitigated (exception namespace locked to `kyverno`) | `--exceptionNamespace=kyverno` prevents tenant self-exemption; `--protectManagedResources=false` and default namespace gap remain |
+| 6 | Kyverno v1.19 past upstream patch support | Medium | Accepted for 2.x; fixed in 3.0 | Pinned images; watch advisories; upgrade to 3.0 |
+| 7 | Own signed image denied under Enforce (2.0.0 to 2.2.2) | High | Fixed (dual signing); existing tags need re-signing | Bundle and legacy signatures; admission test on kind with Kyverno |

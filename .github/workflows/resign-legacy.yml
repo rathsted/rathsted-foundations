@@ -1,0 +1,70 @@
+name: Re-sign Demo Image Tags (legacy format)
+
+# One-off, run by hand: adds a legacy-format (.sig) signature to demo image tags
+# published before v2.2.3, which carry only the bundle format that Kyverno 1.19
+# ClusterPolicy verifyImages cannot read. A tag is signed only if its existing
+# bundle signature verifies against supply-chain/cosign/cosign.pub for that exact
+# digest, so an overwritten tag is never given a signature.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Space-separated demo image tags (X.Y.Z)"
+        required: true
+        default: "1.0.0 1.0.1 1.0.2 1.0.3 2.0.0 2.0.1 2.0.2 2.1.0 2.2.0 2.2.1 2.2.2"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  resign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Login to GHCR
+        uses: docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee # v4.2.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+        with:
+          cosign-release: v3.1.6
+
+      - name: Verify, then add the legacy signature
+        env:
+          TAGS: ${{ inputs.tags }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$COSIGN_PRIVATE_KEY"
+          umask 077
+          trap 'rm -f /tmp/cosign.key' EXIT
+          echo "$COSIGN_PRIVATE_KEY" > /tmp/cosign.key
+          OWNER="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          REPO="ghcr.io/${OWNER}/foundations-demo"
+          FAILED=""
+          for TAG in $TAGS; do
+            [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad tag: $TAG"; exit 1; }
+            DIGEST="$(docker buildx imagetools inspect "${REPO}:${TAG}" --format '{{json .Manifest.Digest}}' | tr -d '"' || true)"
+            [[ "$DIGEST" == sha256:* ]] || { echo "::error::no digest for ${TAG}"; FAILED="$FAILED $TAG"; continue; }
+            REF="${REPO}@${DIGEST}"
+            echo "== ${TAG} ${REF}"
+            if ! cosign verify --key supply-chain/cosign/cosign.pub "$REF" >/dev/null; then
+              echo "::error::${TAG}: existing bundle signature did not verify; not signing"
+              FAILED="$FAILED $TAG"; continue
+            fi
+            cosign sign --yes --key /tmp/cosign.key --new-bundle-format=false --use-signing-config=false "$REF"
+            cosign verify --key supply-chain/cosign/cosign.pub --new-bundle-format=false "$REF" >/dev/null
+            echo "ok: ${TAG} legacy signature verifies"
+          done
+          [[ -z "$FAILED" ]] || { echo "::error::not signed:$FAILED"; exit 1; }

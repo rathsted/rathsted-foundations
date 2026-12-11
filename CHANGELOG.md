@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [2.2.3] — 2026-12-11
+
+### Fixed
+- Images signed with `make sign` or the release workflow are now admitted by
+  `require-signed-images` on Kyverno 1.19. They carry a legacy-format signature as well
+  as the bundle-format one. Releases 2.0.0 to 2.2.2 denied our own `ghcr.io/rathsted/*`
+  images under Enforce.
+
 ## [2.2.2] — 2026-12-03
 
 ### Fixed

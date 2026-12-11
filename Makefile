@@ -73,7 +73,15 @@ bootstrap-test: ## Test the install/verify policy guards and the topology contra
 sign: ## Sign your image with cosign (IMAGE=registry/name:tag)
 	@command -v cosign >/dev/null 2>&1 || { echo "cosign not found"; exit 1; }
 	@if [[ ! -f "$(KEY)" ]]; then echo "cosign key not found: $(KEY)"; exit 1; fi
-	cosign sign --key "$(KEY)" "$(IMAGE)"
+	@command -v docker >/dev/null 2>&1 || { echo "docker not found (needed to resolve the image digest)"; exit 1; }
+	@# Sign by digest so a tag that moves later is not blessed. The second signature is the legacy .sig tag:
+	@# Kyverno 1.19 ClusterPolicy verifyImages cannot read the bundle format (the CEL path reads the bundle).
+	@ref="$(IMAGE)"; \
+	case "$$ref" in *@sha256:*) ;; *) d="$$(docker buildx imagetools inspect "$$ref" --format '{{json .Manifest.Digest}}' | tr -d '"')"; \
+	  [[ "$$d" == sha256:* ]] || { echo "could not resolve digest for $$ref"; exit 1; }; ref="$${ref%:*}@$$d";; esac; \
+	echo "signing $$ref"; \
+	cosign sign --yes --key "$(KEY)" "$$ref" && \
+	cosign sign --yes --key "$(KEY)" --new-bundle-format=false --use-signing-config=false "$$ref"
 
 sbom: ## Generate SBOM for your image (IMAGE=registry/name:tag)
 	@command -v syft >/dev/null 2>&1 || { echo "syft not found"; exit 1; }
