@@ -6,7 +6,7 @@ These are the versions installed by `bootstrap/install.sh` and should be reflect
 | --- | --- | --- |
 | k3s | v1.35.9+k3s1 | Installer script downloaded from the k3s release tag on GitHub and verified against a sha256 pinned in `install.sh` (`RATHSTED_K3S_INSTALLER_SHA256`). The installer then verifies the k3s binary against the official release sha256 file. |
 | Flux | 2.9.6 | Release archive downloaded over HTTPS and verified against the checksums file published in the same GitHub release. |
-| Kyverno | v1.19.1 | Install manifest vendored in `cluster/policies/kyverno-install.yaml`; bootstrap uses the vendored file when it matches the pin, otherwise downloads the release. The vendored file is the upstream v1.19.1 `install.yaml` (sha256 `d3322cb3…24b88e6`) with two changes from upstream: (1) its five images pull from `ghcr.io/kyverno/` instead of `reg.kyverno.io/kyverno/` (the same images, without the download-analytics proxy in the pull path); (2) all three controllers run with `--enablePolicyException=true --exceptionNamespace=kyverno` instead of upstream's `--enablePolicyException=false`. |
+| Kyverno | v1.20.0 | Install manifest vendored in `cluster/policies/kyverno-install.yaml`; bootstrap uses the vendored file when it matches the pin, otherwise downloads the release. The vendored file is the upstream v1.20.0 `install.yaml` (sha256 `a93cbe98…dc9483e`, matching the release's signed `SHA256SUMS` and its Sigstore bundle) with two changes from upstream: (1) its five images pull from `ghcr.io/kyverno/` instead of `reg.kyverno.io/kyverno/` (the same images, without the download-analytics proxy in the pull path); (2) all three controllers run with `--enablePolicyException=true --exceptionNamespace=kyverno` instead of upstream's `--enablePolicyException=false`. |
 | Cosign | v3.1.3 | Release binary downloaded over HTTPS and verified against the checksums file published in the same GitHub release. Backward-compatible with v2 key-based signing. |
 | Syft | v1.54.0 | Release archive downloaded over HTTPS and verified against the checksums file published in the same GitHub release; if that fetch fails, bootstrap exits with an error. Update the pin in docs/versions.md if the version has been removed upstream. |
 | Grype | v0.120.0 | Release archive downloaded over HTTPS and verified against the checksums file published in the same GitHub release; if that fetch fails, bootstrap exits with an error. Update the pin in docs/versions.md if the version has been removed upstream. |
@@ -19,15 +19,15 @@ Tested via `make compat-test` (OrbStack E2E matrix; maintainer CI only). Each ru
 
 | OS | Image | Status | Last Validated |
 | --- | --- | --- | --- |
-| Ubuntu 22.04 LTS | `ubuntu:22.04` | Supported | 2026-12-10 |
-| Ubuntu 24.04 LTS | `ubuntu:24.04` | Supported | 2026-12-10 |
-| Ubuntu 26.04 LTS | `ubuntu:26.04` | Primary supported | 2026-12-10 |
-| Ubuntu 24.04 CIS L1 | `ubuntu:24.04-cis` | Validated hardened path | 2026-12-10 |
-| Ubuntu 26.04 CIS L1 | `ubuntu:26.04-cis` | Validated hardened path | 2026-12-10 |
-| Debian 12 | `debian:12` | Validated compatibility path | 2026-12-10 |
-| Debian 13 | `debian:13` | Validated compatibility path | 2026-12-10 |
-| Rocky Linux 9 | `rocky:9` | Validated compatibility path | 2026-12-10 |
-| Rocky Linux 10 | `rocky:10` | Validated compatibility path | 2026-12-10 |
+| Ubuntu 22.04 LTS | `ubuntu:22.04` | Supported | 2026-12-11 |
+| Ubuntu 24.04 LTS | `ubuntu:24.04` | Supported | 2026-12-11 |
+| Ubuntu 26.04 LTS | `ubuntu:26.04` | Primary supported | 2026-12-11 |
+| Ubuntu 24.04 CIS L1 | `ubuntu:24.04-cis` | Validated hardened path | 2026-12-11 |
+| Ubuntu 26.04 CIS L1 | `ubuntu:26.04-cis` | Validated hardened path | 2026-12-11 |
+| Debian 12 | `debian:12` | Validated compatibility path | 2026-12-11 |
+| Debian 13 | `debian:13` | Validated compatibility path | 2026-12-11 |
+| Rocky Linux 9 | `rocky:9` | Validated compatibility path | 2026-12-11 |
+| Rocky Linux 10 | `rocky:10` | Validated compatibility path | 2026-12-11 |
 | RHEL 9 | n/a | Compatible (same family as Rocky 9) | n/a |
 | RHEL 10 | n/a | Compatible (same family as Rocky 10) | n/a |
 | AlmaLinux 9 | n/a | Compatible (same family as Rocky 9) | n/a |

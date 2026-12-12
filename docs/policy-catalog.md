@@ -249,6 +249,22 @@ Good when:
 Not always right when:
 - a workload requires a specific capability (for example `NET_ADMIN`) and a PolicyException has not yet been created in the `kyverno` namespace
 
+## Restrict Ephemeral Containers
+
+Policy:
+- `restrict-ephemeral-containers`
+
+What it enforces:
+- denies adding an ephemeral container (`kubectl debug`) to a Pod outside kube-system, flux-system and kyverno
+- matches the `pods/ephemeralcontainers` subresource, the only way the API server accepts ephemeral containers; the other Pod policies match `pods` and do not see it
+- a PolicyException naming `restrict-ephemeral-containers` allows debugging a given workload
+
+Good when:
+- you want no unreviewed debug container, which could run as root, privileged or from any registry, in a workload namespace
+
+Not always right when:
+- operators debug workloads in place routinely; add a bounded PolicyException for those namespaces or workloads
+
 ## What This Catalog Is For
 
 This catalog helps answer:

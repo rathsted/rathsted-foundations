@@ -60,9 +60,9 @@ jobs:
         run: |
           tmp="$(mktemp -d)"
           curl --fail -sSL --proto '=https' --tlsv1.2 \
-            https://github.com/kyverno/kyverno/releases/download/v1.19.1/kyverno-cli_v1.19.1_linux_x86_64.tar.gz \
+            https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_linux_x86_64.tar.gz \
             -o "${tmp}/kyverno.tar.gz"
-          echo "b38228f367fc0fdc2b08f4c83ea50ac5f16c60ff8d62d76a66157c33c47b70ae  ${tmp}/kyverno.tar.gz" | sha256sum -c -
+          echo "06b8f3ca7b5626473be8fb4d343ad54ab84e317142766f72420e7d44b80942e2  ${tmp}/kyverno.tar.gz" | sha256sum -c -
           sudo tar -xz -C /usr/local/bin kyverno < "${tmp}/kyverno.tar.gz"
           rm -rf "$tmp"
           kyverno test ./tests/kyverno

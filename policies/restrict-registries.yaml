@@ -1,39 +1,81 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Matches Pod only; spec.autogen.podControllers makes Kyverno evaluate the same
+# checks on the pod template of DaemonSets, Deployments, Jobs, StatefulSets and
+# CronJobs (object.spec is rewritten to the template). Autogen does not cover
+# ReplicationController, so a second policy, restrict-registries-replicationcontrollers,
+# checks its template explicitly. ReplicaSet is in Kyverno's resourceFilters.
+# A PolicyException that should cover a controller names the policy (not a rule)
+# and matches the controller's kind in its matchConditions.
+# First-party images (ghcr.io/rathsted/*) must be signed — see
+# require-signed-images. localhost/* is a dev/kind surface for locally-loaded
+# images and is NOT signature-checked. Every image of a pod must come from the
+# same one of the two (a pod mixing them is denied).
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: restrict-registries
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: allowed-registries
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      validate:
-        # First-party images (ghcr.io/rathsted/*) must be signed — see
-        # require-signed-images. localhost/* is a dev/kind surface for
-        # locally-loaded images and is NOT signature-checked.
-        message: "Images must come from allowed registries (ghcr.io/rathsted or localhost)"
-        anyPattern:
-          - spec:
-              containers:
-                - image: "ghcr.io/rathsted/*"
-              =(initContainers):
-                - image: "ghcr.io/rathsted/*"
-              =(ephemeralContainers):
-                - image: "ghcr.io/rathsted/*"
-          - spec:
-              containers:
-                - image: "localhost/*"
-              =(initContainers):
-                - image: "localhost/*"
-              =(ephemeralContainers):
-                - image: "localhost/*"
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: spec
+      expression: object.spec
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Images must come from allowed registries (ghcr.io/rathsted or localhost)"
+      expression: >-
+        variables.containers.all(c, c.?image.orValue('').startsWith('ghcr.io/rathsted/'))
+        || variables.containers.all(c, c.?image.orValue('').startsWith('localhost/'))
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-registries-replicationcontrollers
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [replicationcontrollers]
+  variables:
+    - name: spec
+      expression: object.spec.template.spec
+    - name: containers
+      expression: >-
+        object.spec.template.spec.containers + object.spec.template.spec.?initContainers.orValue([])
+        + object.spec.template.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Images must come from allowed registries (ghcr.io/rathsted or localhost)"
+      expression: >-
+        variables.containers.all(c, c.?image.orValue('').startsWith('ghcr.io/rathsted/'))
+        || variables.containers.all(c, c.?image.orValue('').startsWith('localhost/'))

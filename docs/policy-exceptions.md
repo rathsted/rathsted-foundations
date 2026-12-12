@@ -19,7 +19,7 @@ An exception is **not** justified when:
 ## How to Write an Exception
 
 ```yaml
-apiVersion: kyverno.io/v2beta1
+apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: <descriptive-name>
@@ -27,22 +27,15 @@ metadata:
   annotations:
     rathsted.io/reason: "<Why this exception is needed and what prevents compliance>"
 spec:
-  exceptions:
-    - policyName: <policy-being-exempted>
-      ruleNames:
-        - <specific-rule-name>
-        - autogen-<specific-rule-name>          # Deployment, StatefulSet, DaemonSet, Job, ReplicationController
-        - autogen-cronjob-<specific-rule-name>  # only if you match CronJob
-  match:
-    any:
-      - resources:
-          kinds:
-            - Pod
-            - Deployment   # include relevant workload kinds
-          namespaces:
-            - <workload-namespace>  # match workloads in their actual namespace
-          names:
-            - <specific-app>*  # Always scope to specific workload names
+  policyRefs:
+    - name: <policy-being-exempted>   # a policy name from docs/kyverno-cel-mapping.md
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: <specific-app>
+      expression: >-
+        object.kind in ['Pod', 'Deployment', 'ReplicaSet']
+        && object.metadata.?namespace.orValue('') == '<workload-namespace>'
+        && object.metadata.name.startsWith('<specific-app>')
 ```
 
 PolicyException has no `spec.reason` field; record the reason in the
@@ -52,7 +45,7 @@ PolicyException has no `spec.reason` field; record the reason in the
 
 1. **Place exceptions in the `kyverno` namespace** — only exceptions in `kyverno` are honored. Exceptions in workload namespaces are silently ignored.
 2. **Scope to specific workload names** — use `names` with a prefix pattern, not just a namespace selector
-3. **Scope to specific rules**: exempt only the rule that blocks, not the entire policy. Every Pod policy is checked on controllers through Kyverno autogen rules, so an exception that matches a controller must name them: `autogen-<rule>` for Deployment, StatefulSet, DaemonSet, Job and ReplicationController, and `autogen-cronjob-<rule>` for CronJob. An exception that matches CronJob must also match Job and Pod, because the Jobs it creates are checked under `autogen-<rule>` and their Pods under `<rule>`, so it names all three rule names. Names and selectors are matched against each object's own `metadata` (its name and labels), not its pod template: generated objects carry suffixes (`<cronjob>-<schedule-time>` Jobs, `<deployment>-<hash>-<id>` Pods), so `names` needs a wildcard (`myjob*`) to cover them. Naming only `<rule>` exempts the Pods and leaves the controller denied at admission.
+3. **Name the policy, and every kind the check runs on.** An exception exempts a whole policy (each legacy rule became its own policy, see `docs/kyverno-cel-mapping.md`), so name only the policy that blocks. A Pod policy is checked on the controller (Deployment, StatefulSet, DaemonSet, Job, CronJob, through autogen) and on the Pods it creates, so `object.kind` has to list both, plus ReplicaSet for a Deployment; a ReplicationController is checked by the policy's `-replicationcontrollers` twin, which needs its own `policyRefs` entry. Match on the object's own `metadata`, not its pod template: generated objects carry suffixes (`<cronjob>-<schedule-time>` Jobs, `<deployment>-<hash>-<id>` Pods), so use `startsWith`. Exempting only `Pod` leaves the controller denied at admission.
 4. **One exception per concern** — don't combine unrelated exemptions
 5. **Include a reason** — the `reason` annotation must explain why compliance isn't possible
 
@@ -67,7 +60,7 @@ See `profiles/app-runtime/policy-exception.yaml` — this exception lives in the
 
 ## Example: the demo app
 
-`cluster/gitops/apps/hello-gitops-registry-exception.yaml` (`hello-gitops-registry-exception`) exempts the demo app in the `demo` namespace from `restrict-registries` only, because the demo's placeholder image is `nginx` from Docker Hub. It matches the names `hello-gitops` and `hello-gitops-*` (the Deployment, its ReplicaSets and Pods), and a `conditions` block limits it to objects whose every container, init container and ephemeral container image is exactly `nginx:1.29.7-alpine`: another name, or the demo name with another image, is still denied. It is reconciled with the policies by `rathsted-sync`, not with the demo by `rathsted-apps`: Flux dry-runs a Kustomization as one batch, so an exception in the same batch as the Deployment would not be live when the Deployment is checked. Delete it, and its entry in `cluster/gitops/apps/kustomization.yaml`, when you replace or remove the demo app; update the image in it when you only bump the demo's nginx tag.
+`cluster/gitops/apps/hello-gitops-registry-exception.yaml` (`hello-gitops-registry-exception`) exempts the demo app in the `demo` namespace from `restrict-registries` only, because the demo's placeholder image is `nginx` from Docker Hub. It matches the names `hello-gitops` and `hello-gitops-*` (the Deployment, its ReplicaSets and Pods), and the same `matchConditions` expression limits it to objects whose every container, init container and ephemeral container image is exactly `nginx:1.29.7-alpine`: another name, or the demo name with another image, is still denied. It is reconciled with the policies by `rathsted-sync`, not with the demo by `rathsted-apps`: Flux dry-runs a Kustomization as one batch, so an exception in the same batch as the Deployment would not be live when the Deployment is checked. Delete it, and its entry in `cluster/gitops/apps/kustomization.yaml`, when you replace or remove the demo app; update the image in it when you only bump the demo's nginx tag.
 
 ## Review Checklist
 

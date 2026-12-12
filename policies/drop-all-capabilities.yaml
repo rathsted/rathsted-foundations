@@ -1,65 +1,148 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Legacy drop-all-capabilities had two rules; each is its own policy here so a
+# PolicyException can exempt one without the other:
+#   require-drop-all            -> drop-all-capabilities-require-drop-all
+#   restrict-added-capabilities -> drop-all-capabilities-restrict-added
+# Each matches Pod only; spec.autogen.podControllers makes Kyverno evaluate the
+# same check on the pod template of DaemonSets, Deployments, Jobs, StatefulSets
+# and CronJobs (object.spec is rewritten to the template). Autogen does not
+# cover ReplicationController, so each has a <name>-replicationcontrollers twin
+# that checks its template explicitly. ReplicaSet is in Kyverno's
+# resourceFilters. A PolicyException that should cover a controller names the
+# policy (not a rule) and matches the controller's kind in its matchConditions.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
-  name: drop-all-capabilities
-  annotations:
-    # Rules match Pod only so Kyverno autogen (v1.19.1) generates the
-    # controller rules: autogen-<rule> for DaemonSet, Deployment, Job,
-    # StatefulSet and ReplicationController, autogen-cronjob-<rule> for CronJob,
-    # with request.object.spec rewritten to the pod template. ReplicaSet is in
-    # Kyverno's resourceFilters. Listing the controllers in the rule itself
-    # disables autogen and the rule then reads the controller's own spec, which
-    # holds no pod fields. PolicyExceptions for controllers must name the
-    # autogen rules.
-    pod-policies.kyverno.io/autogen-controllers: DaemonSet,Deployment,Job,StatefulSet,ReplicationController,CronJob
+  name: drop-all-capabilities-require-drop-all
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: require-drop-all
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      validate:
-        message: "Containers must drop ALL capabilities. Only NET_BIND_SERVICE may be added."
-        foreach:
-          - list: "request.object.spec.[containers, initContainers, ephemeralContainers][]"
-            deny:
-              conditions:
-                any:
-                  - key: "{{ length(element.securityContext.capabilities.drop || `[]`) }}"
-                    operator: Equals
-                    value: 0
-                  - key: "ALL"
-                    operator: AnyNotIn
-                    value: "{{ element.securityContext.capabilities.drop || `[]` }}"
-    - name: restrict-added-capabilities
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      validate:
-        message: "Only NET_BIND_SERVICE may be added as a capability."
-        foreach:
-          - list: "request.object.spec.[containers, initContainers, ephemeralContainers][]"
-            deny:
-              conditions:
-                any:
-                  - key: "{{ element.securityContext.capabilities.add || [] }}"
-                    operator: AnyNotIn
-                    value:
-                      - NET_BIND_SERVICE
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: spec
+      expression: object.spec
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Containers must drop ALL capabilities. Only NET_BIND_SERVICE may be added."
+      expression: >-
+        variables.containers.all(c, 'ALL' in c.?securityContext.?capabilities.?drop.orValue([]))
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: drop-all-capabilities-require-drop-all-replicationcontrollers
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [replicationcontrollers]
+  variables:
+    - name: spec
+      expression: object.spec.template.spec
+    - name: containers
+      expression: >-
+        object.spec.template.spec.containers + object.spec.template.spec.?initContainers.orValue([])
+        + object.spec.template.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Containers must drop ALL capabilities. Only NET_BIND_SERVICE may be added."
+      expression: >-
+        variables.containers.all(c, 'ALL' in c.?securityContext.?capabilities.?drop.orValue([]))
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: drop-all-capabilities-restrict-added
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: spec
+      expression: object.spec
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Only NET_BIND_SERVICE may be added as a capability."
+      expression: >-
+        variables.containers.all(c, c.?securityContext.?capabilities.?add.orValue([]).all(a, a == 'NET_BIND_SERVICE'))
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: drop-all-capabilities-restrict-added-replicationcontrollers
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [replicationcontrollers]
+  variables:
+    - name: spec
+      expression: object.spec.template.spec
+    - name: containers
+      expression: >-
+        object.spec.template.spec.containers + object.spec.template.spec.?initContainers.orValue([])
+        + object.spec.template.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Only NET_BIND_SERVICE may be added as a capability."
+      expression: >-
+        variables.containers.all(c, c.?securityContext.?capabilities.?add.orValue([]).all(a, a == 'NET_BIND_SERVICE'))

@@ -1,5 +1,7 @@
 # Compliance Mapping (v0 — Illustrative)
 
+Policy names below are the controls. In Foundations 3.0 each is a Kyverno CEL policy; some are split or have a `-replicationcontrollers` twin (see `docs/kyverno-cel-mapping.md`). "Enforce" means the policy's validation action is `Deny`.
+
 This document maps Rathsted Foundations controls to industry frameworks. This is an illustrative starting point, not a certification claim. Each mapping links to the enforcing mechanism in the repo.
 
 ## Kyverno Policies → CIS Kubernetes Benchmark
@@ -18,7 +20,8 @@ This document maps Rathsted Foundations controls to industry frameworks. This is
 | `baseline-networkpolicy` | 5.3.2 | Generate default-deny NetworkPolicy for newly created application namespaces (with documented exclusions) | Enforce |
 | `require-readonly-rootfs` | 5.2.5 | Minimize admission of containers without read-only root filesystem | Enforce |
 | `require-seccomp` | 5.7.2 | Ensure Seccomp profile is set | Enforce |
-| `drop-all-capabilities` | 5.2.8, 5.2.9 | Minimize capabilities; drop ALL, allow only NET_BIND_SERVICE | Enforce |
+| `drop-all-capabilities` | 5.2.8, 5.2.9 | Minimize capabilities; drop ALL, allow only NET_BIND_SERVICE (3.0: policies `drop-all-capabilities-require-drop-all` and `drop-all-capabilities-restrict-added`) | Enforce |
+| `restrict-ephemeral-containers` | none | No `kubectl debug` containers outside the platform namespaces (new in 3.0) | Enforce |
 
 ## Kyverno Policies → NIST 800-53
 
@@ -37,6 +40,7 @@ This document maps Rathsted Foundations controls to industry frameworks. This is
 | `require-readonly-rootfs` | SI-7 | System Integrity | Immutable root filesystem — prevent runtime modification |
 | `require-seccomp` | SC-39 | System & Communications | Syscall filtering — reduce kernel attack surface |
 | `drop-all-capabilities` | AC-6 | Access Control | Least privilege — drop all Linux capabilities by default |
+| `restrict-ephemeral-containers` | AC-6, CM-7 | Access Control | Least functionality, no ad hoc debug containers in application namespaces (new in 3.0) |
 
 ## Infrastructure Controls → NIST 800-53
 

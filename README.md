@@ -139,7 +139,7 @@ These documents are public because they explain the intended direction of policy
 | `config/` | Environment config written by `make configure` |
 | `docs/` | All documentation — architecture, policies, compliance, upgrade guide, etc. |
 | `examples/` | GitOps pattern example (`hello-gitops-app`), customer instance template |
-| `policies/` | Kyverno ClusterPolicies (all Enforce mode) |
+| `policies/` | Kyverno CEL policies (`policies.kyverno.io`, all `Deny`) |
 | `profiles/` | Optional Phase 1 runtime profile: `app-runtime` (Traefik + NATS + Postgres) |
 | `scripts/` | Configuration, validation, and doctor utilities |
 | `supply-chain/` | Cosign keys, SBOM config, signing scripts |

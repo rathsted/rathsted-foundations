@@ -34,7 +34,7 @@
 
 R3_JURISDICTIONS=(ca us fr)
 R3_OPERATOR_CONTROLS=(customer domestic-provider foreign-provider rathsted)
-# Excluded by both require-namespace-labels rules; keep the two lists equal.
+# Excluded by both require-namespace-labels policies; keep the lists equal.
 R3_SYSTEM_NAMESPACES=(kube-system kube-public kube-node-lease)
 # Namespaces Foundations creates (flux-system, kyverno) or relies on and never
 # removes (default). Workload namespaces carry their own labels in Git.
@@ -275,21 +275,28 @@ _r3_gitops_resolve_commit() {
   return 0
 }
 
+# The operator-control literal of the require-namespace-labels policy text on
+# stdin: the value of each line `expression: "'<value>'"` (only the
+# operatorControl variable has that form), one per line.
+_r3_policy_literal() {
+  sed -n "s/^[[:space:]]*expression:[[:space:]]*\"'\\([A-Za-z-]*\\)'\"[[:space:]]*\\(#.*\\)\\{0,1\\}\$/\\1/p"
+}
+
 # The patches: block of the stamp patch for value $1: the installer render
 # and every components/operator-control/<value> carry exactly this.
 _r3_opctl_patches() {
   printf '%s\n' "patches:" \
     "  - target:" \
-    "      group: kyverno.io" \
-    "      kind: ClusterPolicy" \
-    "      name: require-namespace-labels" \
+    "      group: policies.kyverno.io" \
+    "      kind: MutatingPolicy" \
+    "      name: require-namespace-labels-stamp-operator-control" \
     "    patch: |-" \
     "      - op: test" \
-    "        path: /spec/rules/0/name" \
-    "        value: stamp-operator-control" \
+    "        path: /spec/variables/0/name" \
+    "        value: operatorControl" \
     "      - op: replace" \
-    "        path: /spec/rules/0/mutate/patchStrategicMerge/metadata/labels/rathsted.io~1operator-control" \
-    "        value: $1"
+    "        path: /spec/variables/0/expression" \
+    "        value: \"'$1'\""
 }
 
 # Refusals of _r3_opctl_component. $1 commit, $2 ref spec, $3 why.
@@ -417,7 +424,7 @@ _r3_opctl_component() {
   fi
   want="$(printf '%s\n' "apiVersion: kustomize.config.k8s.io/v1alpha1" "kind: Component"; _r3_opctl_patches "$v")"
   if [[ "$(printf '%s\n' "$ctext" | grep -vE '^[[:space:]]*(#|$)' || true)" != "$want" ]]; then
-    vals="$(sed -n 's/^[[:space:]]*value:[[:space:]]*//p' <<<"$ctext" | grep -vx 'stamp-operator-control' | tr '\n' ' ')"
+    vals="$(sed -n 's/^[[:space:]]*value:[[:space:]]*//p' <<<"$ctext" | grep -vx 'operatorControl' | sed "s/^\"'\\(.*\\)'\"\$/\\1/" | tr '\n' ' ')"
     if [[ -n "$vals" && "$vals" != "${v} " ]]; then
       _r3_opctl_component_refused "$sha" "$spec" "${cf} at ${sha} patches rathsted.io/operator-control to ${vals% }, not ${v}"
     else
@@ -502,7 +509,7 @@ _r3_gitops_check_commit() {
     if [[ "$cmp" != "$v" ]]; then
       echo "[rathsted] RATHSTED_OPERATOR_CONTROL=${v}, but GitOps will apply components/operator-control/${cmp} (enabled in cluster/gitops/apps/kustomization.yaml at ${sha}, '${spec}' on ${url}), which stamps ${cmp}." >&2
       echo "[rathsted] Flux reconciles policies/ from Git (cluster/gitops/apps), so ${v} would be reverted at its first reconcile." >&2
-      echo "[rathsted] Change that entry to ../../../components/operator-control/${v}, or remove it and commit rathsted.io/operator-control: ${v} to ${file}; push, and re-run. Nothing was applied, labelled or recorded." >&2
+      echo "[rathsted] Change that entry to ../../../components/operator-control/${v}, or remove it and commit the operatorControl literal ${v} (expression: \"'${v}'\") to ${file}; push, and re-run. Nothing was applied, labelled or recorded." >&2
       return 1
     fi
     echo "[rathsted] RATHSTED_OPERATOR_CONTROL=${v} matches components/operator-control/${v}, enabled in cluster/gitops/apps/kustomization.yaml at ${sha} ('${spec}' on ${url}), the commit GitOps will apply"
@@ -512,17 +519,17 @@ _r3_gitops_check_commit() {
     _r3_gitops_unchecked "${file} cannot be read at ${sha} ('${spec}')"
     return 1
   fi
-  lit="$(printf '%s\n' "$text" | sed -n 's/^[[:space:]]*rathsted\.io\/operator-control:[[:space:]]*\([A-Za-z-]*\)[[:space:]]*\(#.*\)\{0,1\}$/\1/p')"
+  lit="$(printf '%s\n' "$text" | _r3_policy_literal)"
   n="$(printf '%s' "$lit" | grep -c . || true)"
   if [[ "$n" != 1 ]] || ! _r3_in "$lit" "${R3_OPERATOR_CONTROLS[@]}"; then
-    _r3_gitops_unchecked "cannot read one unquoted rathsted.io/operator-control literal in ${file} at ${sha} ('${spec}')"
+    _r3_gitops_unchecked "cannot read one operator-control literal (expression: \"'<value>'\") in ${file} at ${sha} ('${spec}')"
     return 1
   fi
   if [[ "$lit" != "$v" ]]; then
     echo "[rathsted] RATHSTED_OPERATOR_CONTROL=${v}, but the policy GitOps will apply (${file} at ${sha}, '${spec}' on ${url}) stamps ${lit}." >&2
     echo "[rathsted] Flux reconciles policies/ from Git (cluster/gitops/apps), so ${v} would be reverted at its first reconcile." >&2
     echo "[rathsted] In your GitOps source, either enable components/operator-control/${v} in cluster/gitops/apps/kustomization.yaml (docs/operator-control-components.md)" >&2
-    echo "[rathsted] or commit rathsted.io/operator-control: ${v} to ${file}; push it, and re-run. Nothing was applied, labelled or recorded." >&2
+    echo "[rathsted] or commit the operatorControl literal ${v} (expression: \"'${v}'\") to ${file}; push it, and re-run. Nothing was applied, labelled or recorded." >&2
     return 1
   fi
   echo "[rathsted] RATHSTED_OPERATOR_CONTROL=${v} matches ${file} at ${sha} ('${spec}' on ${url}), the commit GitOps will apply"
@@ -568,11 +575,13 @@ warn_rendered_policies_gitops() {
 }
 
 # $1: an empty directory. Writes $1/policies (a copy of ${ROOT_DIR}/policies)
-# and $1/kustomization.yaml, which patches the stamp-operator-control literal
-# to RATHSTED_OPERATOR_CONTROL. Apply it with kubectl apply -k "$1". The
-# tracked files are never edited. The patch addresses the rule by index, so it
-# first tests that rule 0 is stamp-operator-control: if the policy's rules are
-# reordered, kustomize fails instead of patching the wrong rule. No kubectl call.
+# and $1/kustomization.yaml, which patches the operator-control literal of the
+# require-namespace-labels-stamp-operator-control MutatingPolicy to
+# RATHSTED_OPERATOR_CONTROL. Apply it with kubectl apply -k "$1". The tracked
+# files are never edited. The patch addresses the variable by index, so it
+# first tests that variable 0 is operatorControl: if the policy's variables
+# are reordered, kustomize fails instead of patching the wrong one. No kubectl
+# call.
 render_operator_control_policies() {
   local dir="$1" v="${RATHSTED_OPERATOR_CONTROL:-}"
   if [[ -z "$v" ]]; then
@@ -591,16 +600,19 @@ render_operator_control_policies() {
   } > "${dir}/kustomization.yaml"
 }
 
-# Print the operator-control literal the live require-namespace-labels policy
-# stamps. Read from the cluster, not from policies/, because a deploy overlay
-# may have patched it. Returns non-zero unless the value is in R3_OPERATOR_CONTROLS.
+# Print the operator-control literal the live
+# require-namespace-labels-stamp-operator-control policy stamps. Read from the
+# cluster, not from policies/, because a deploy overlay may have patched it.
+# Returns non-zero unless the operatorControl variable is one quoted literal
+# in R3_OPERATOR_CONTROLS.
 stamped_operator_control() {
   local v
-  v="$(kubectl get cpol require-namespace-labels \
-    -o jsonpath='{.spec.rules[?(@.name=="stamp-operator-control")].mutate.patchStrategicMerge.metadata.labels.rathsted\.io/operator-control}' \
+  v="$(kubectl get mpol require-namespace-labels-stamp-operator-control \
+    -o jsonpath='{.spec.variables[?(@.name=="operatorControl")].expression}' \
     2>/dev/null)" || v=""
+  [[ "$v" == "'"*"'" ]] && v="${v:1:${#v}-2}" || v="unquoted: ${v}"
   if ! _r3_in "$v" "${R3_OPERATOR_CONTROLS[@]}"; then
-    echo "[rathsted] cannot read a valid rathsted.io/operator-control from the live require-namespace-labels policy (got '${v}')" >&2
+    echo "[rathsted] cannot read a valid rathsted.io/operator-control from the live require-namespace-labels-stamp-operator-control policy (got '${v}')" >&2
     return 1
   fi
   printf '%s\n' "$v"
@@ -713,7 +725,7 @@ apply_platform_namespace_labels() {
   if [[ -z "$j" ]]; then
     echo "[rathsted] WARNING: RATHSTED_JURISDICTION is not set, so these namespaces were left without jurisdiction labels: ${RATHSTED_PLATFORM_NAMESPACES[*]}"
     echo "[rathsted] WARNING: they do not meet the namespace label convention until labelled. Re-run with RATHSTED_JURISDICTION=ca|us|fr, or run:"
-    echo "[rathsted]   CTL=\"\$(kubectl get cpol require-namespace-labels -o jsonpath='{.spec.rules[?(@.name==\"stamp-operator-control\")].mutate.patchStrategicMerge.metadata.labels.rathsted\\.io/operator-control}')\""
+    echo "[rathsted]   CTL=\"\$(kubectl get mpol require-namespace-labels-stamp-operator-control -o jsonpath='{.spec.variables[?(@.name==\"operatorControl\")].expression}' | tr -d \"'\")\""
     echo "[rathsted]   kubectl label namespace ${RATHSTED_PLATFORM_NAMESPACES[*]} owner=platform environment=platform rathsted.io/jurisdiction=<ca|us|fr> rathsted.io/operator-control=\"\$CTL\" --overwrite"
     echo "[rathsted] Check with: ./bootstrap/jurisdiction-audit.sh"
     return 0

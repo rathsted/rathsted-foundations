@@ -1,96 +1,94 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Namespace jurisdiction and operator-control label contract (R3). See
+# docs/policy-catalog.md.
+# rathsted.io/operator-control is a cluster fact: it is STAMPED here from a
+# value rendered by the deploy overlay from the single canonical sovereignty
+# stanza — Kyverno does NOT read a runtime ConfigMap for this. Changing the
+# cluster's operator-control requires a GitOps/render commit, not a kubectl edit.
+# System namespaces (kube-system, kube-public, kube-node-lease) are excluded
+# from both policies below. Kyverno's resourceFilters only keep them out of
+# admission; without the explicit exclusion, background reports list them as
+# failing. The stamp excludes them too: they are not governed by the R3
+# contract, so the platform does not stamp an operator-control claim on them.
+# bootstrap/lib/jurisdiction.sh R3_SYSTEM_NAMESPACES matches this list.
+#
+# The legacy ClusterPolicy require-namespace-labels had two rules; each is its
+# own policy here so a PolicyException can exempt one without the other:
+#   stamp-operator-control    -> MutatingPolicy require-namespace-labels-stamp-operator-control
+#   validate-namespace-labels -> ValidatingPolicy require-namespace-labels
+#
+# 1) MUTATE — overwrite operator-control from the rendered cluster literal.
+#    Overwrite semantics (not fill-if-absent): an author cannot assert their
+#    own control boundary; the cluster fact always wins.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
 metadata:
-  name: require-namespace-labels
+  name: require-namespace-labels-stamp-operator-control
   annotations:
-    # Namespace jurisdiction and operator-control label contract (R3). See
-    # docs/policy-catalog.md.
-    # rathsted.io/operator-control is a cluster fact: it is STAMPED here from a
-    # value rendered by the deploy overlay from the single canonical sovereignty
-    # stanza — Kyverno does NOT read a runtime ConfigMap for this. Changing the
-    # cluster's operator-control requires a GitOps/render commit, not a kubectl edit.
-    # System namespaces (kube-system, kube-public, kube-node-lease) are excluded
-    # from both rules below. Kyverno's resourceFilters only keep them out of
-    # admission; without the explicit exclude, background reports list them as
-    # failing. The mutate rule excludes them too: they are not governed by the
-    # R3 contract, so the platform does not stamp an operator-control claim on
-    # them. bootstrap/lib/jurisdiction.sh R3_SYSTEM_NAMESPACES matches this list.
     rathsted.io/operator-control-source: overlay-rendered-literal
 spec:
-  validationFailureAction: Enforce
-  background: true
-  rules:
-    # 1) MUTATE — overwrite operator-control from the rendered cluster literal.
-    #    Overwrite semantics (not fill-if-absent): an author cannot assert their
-    #    own control boundary; the cluster fact always wins.
-    # This rule must stay rule 0 (first in spec.rules): RATHSTED_OPERATOR_CONTROL's
-    # render (bootstrap/lib/jurisdiction.sh) and components/operator-control/*
-    # patch /spec/rules/0 and test its name first, so a reorder fails the
-    # build instead of patching another rule.
-    - name: stamp-operator-control
-      match:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-      exclude:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-              names:
-                - kube-system
-                - kube-public
-                - kube-node-lease
-      mutate:
-        patchStrategicMerge:
-          metadata:
-            labels:
-              # OVERLAY-RENDERED LITERAL — base default; overlays patch this value.
-              rathsted.io/operator-control: foreign-provider
-    # 2) VALIDATE — shape + vocabulary. Runs after mutation, so operator-control
-    #    reflects the stamped value; this rule also rejects a bad *rendered*
-    #    literal (R3 test #5). Enum is an explicit allowed-set, not a broad regex:
-    #    denying surprise values is the point.
-    - name: validate-namespace-labels
-      match:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-      exclude:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-              names:
-                - kube-system
-                - kube-public
-                - kube-node-lease
-      validate:
-        message: >-
-          Namespaces must set owner, environment, rathsted.io/jurisdiction
-          (one of: ca, us, fr), and rathsted.io/operator-control
-          (one of: customer, domestic-provider, foreign-provider, rathsted).
-        deny:
-          conditions:
-            any:
-              - key: "{{ request.object.metadata.labels.owner || '' }}"
-                operator: Equals
-                value: ""
-              - key: "{{ request.object.metadata.labels.environment || '' }}"
-                operator: Equals
-                value: ""
-              - key: "{{ request.object.metadata.labels.\"rathsted.io/jurisdiction\" || '' }}"
-                operator: AnyNotIn
-                value:
-                  - ca
-                  - us
-                  - fr
-              - key: "{{ request.object.metadata.labels.\"rathsted.io/operator-control\" || '' }}"
-                operator: AnyNotIn
-                value:
-                  - customer
-                  - domestic-provider
-                  - foreign-provider
-                  - rathsted
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: not-system-namespace
+      expression: "!(object.metadata.name in ['kube-system', 'kube-public', 'kube-node-lease'])"
+  # The operator-control variable must stay variable 0 and hold one quoted
+  # literal: RATHSTED_OPERATOR_CONTROL's render (bootstrap/lib/jurisdiction.sh)
+  # and components/operator-control/* patch /spec/variables/0/expression and
+  # test its name first, so a reorder fails the build instead of patching
+  # another variable.
+  variables:
+    - name: operatorControl
+      # OVERLAY-RENDERED LITERAL — base default; overlays patch this value.
+      expression: "'foreign-provider'"
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            metadata: Object.metadata{
+              labels: Object.metadata.labels{
+                `rathsted.io/operator-control`: variables.operatorControl
+              }
+            }
+          }
+---
+# 2) VALIDATE — shape + vocabulary. Runs after mutation, so operator-control
+#    reflects the stamped value; this policy also rejects a bad *rendered*
+#    literal (R3 test #5). Enum is an explicit allowed-set, not a broad regex:
+#    denying surprise values is the point.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-namespace-labels
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: not-system-namespace
+      expression: "!(object.metadata.name in ['kube-system', 'kube-public', 'kube-node-lease'])"
+  variables:
+    - name: labels
+      expression: "object.metadata.?labels.orValue({})"
+  validations:
+    - message: >-
+        Namespaces must set owner, environment, rathsted.io/jurisdiction
+        (one of: ca, us, fr), and rathsted.io/operator-control
+        (one of: customer, domestic-provider, foreign-provider, rathsted).
+      expression: >-
+        variables.labels[?'owner'].orValue('') != ''
+        && variables.labels[?'environment'].orValue('') != ''
+        && variables.labels[?'rathsted.io/jurisdiction'].orValue('') in ['ca', 'us', 'fr']
+        && variables.labels[?'rathsted.io/operator-control'].orValue('') in ['customer', 'domestic-provider', 'foreign-provider', 'rathsted']

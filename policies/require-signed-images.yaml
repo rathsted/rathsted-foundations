@@ -1,36 +1,50 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# First-party images (ghcr.io/rathsted/*, any depth) must carry a cosign
+# signature made with the Rathsted key, and are rewritten to their digest.
+# Checks every container, init container and ephemeral container image of a
+# Pod; autogen applies the same check to DaemonSet, Deployment, Job,
+# StatefulSet and CronJob pod templates (the controllers the legacy rule
+# listed). The key must equal supply-chain/cosign/cosign.pub.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
 metadata:
   name: require-signed-images
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: verify-signatures
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-                - Deployment
-                - StatefulSet
-                - DaemonSet
-                - Job
-                - CronJob
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      verifyImages:
-        - mutateDigest: true
-          imageReferences:
-            - "ghcr.io/rathsted/*"
-          attestors:
-            - entries:
-                - keys:
-                    publicKeys: |-
-                      -----BEGIN PUBLIC KEY-----
-                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEVzrZFHwgfsJ8l10tBxHBl/tLcDcQ
-                      yIVYpfn6sUMn/XRFHYAVs+aGn8r+7KVFUUkfhccMI1csoK0ADY8VPdGLGw==
-                      -----END PUBLIC KEY-----
+  validationActions:
+    - Deny
+  # The first signature check after Kyverno starts fetches the Sigstore trust
+  # root and can take over the 10s default; 30s is the maximum.
+  webhookConfiguration:
+    timeoutSeconds: 30
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: "ghcr.io/rathsted/*"
+  validationConfigurations:
+    mutateDigest: true
+  attestors:
+    - name: rathsted
+      cosign:
+        key:
+          data: |-
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEVzrZFHwgfsJ8l10tBxHBl/tLcDcQ
+            yIVYpfn6sUMn/XRFHYAVs+aGn8r+7KVFUUkfhccMI1csoK0ADY8VPdGLGw==
+            -----END PUBLIC KEY-----
+  validations:
+    - message: image signature verification failed
+      expression: >-
+        (images.containers + images.?initContainers.orValue([])
+        + images.?ephemeralContainers.orValue([])).map(image,
+        verifyImageSignatures(image, [attestors.rathsted])).all(e, e > 0)

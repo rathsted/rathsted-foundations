@@ -6,8 +6,8 @@
 #   1. customer.env parses cleanly (safe loader)
 #   2. RATHSTED_IMAGE is under RATHSTED_REGISTRY
 #   3. rendered YAML is structurally valid (parser-based, via validate-rendered.py):
-#      - restrict-registries.yaml is a ClusterPolicy with correct anyPattern
-#      - require-signed-images.yaml is a ClusterPolicy with correct imageReferences
+#      - restrict-registries.yaml is a ValidatingPolicy with the registry prefix
+#      - require-signed-images.yaml is an ImageValidatingPolicy with the image glob
 #      - demo-overlay/kustomization.yaml has correct newName + newTag/digest
 #   4. rendered require-signed-images.yaml has no REPLACE_WITH_COSIGN_PUBLIC_KEY
 #      placeholder (only enforced when --release flag is passed)

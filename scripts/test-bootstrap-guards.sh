@@ -4,7 +4,7 @@
 # Exercises bootstrap/lib/policies.sh against a fake kubectl so the fail-open
 # paths found on rocky:9 (2026-09-21) stay fixed:
 #
-#   1. expected_policy_names reads the ClusterPolicy names from policies/
+#   1. expected_policy_names reads the policy names from policies/
 #   2. policies_present is false on an empty cluster ("No resources found", exit 0)
 #   3. policies_present is false when only some policies landed
 #   4. apply_policies_with_retry retries a transient "no endpoints" failure
@@ -37,6 +37,9 @@
 #  14. verify records the host's SELinux mode (getenforce, or "not present")
 #      and Secure Boot state (mokutil, else the EFI variable, else "not EFI")
 #      in its Environment section, so compat evidence carries both
+#  15. verify warns, by name, about a namespace (outside the platform ones and
+#      default) that has no default-deny NetworkPolicy: the GeneratingPolicy
+#      webhook fails open, so a namespace can be created without one
 #
 # Usage:
 #   ./scripts/test-bootstrap-guards.sh
@@ -72,7 +75,7 @@ mkdir -p "$FAKE_BIN"
 
 # kubectl behaviour is driven by env:
 #   FAKE_APPLY   ok | fail | timeout | fail-then-ok:N
-#   FAKE_CPOL    all | none | partial | lag:N
+#   FAKE_POLICIES    all | none | partial | lag:N
 #                (lag:N — the first N listings omit require-resources, then all)
 # Every `apply -k` call is counted in $FAKE_STATE/apply_calls.
 cat > "${FAKE_BIN}/kubectl" <<'FAKE'
@@ -91,18 +94,18 @@ if [[ "$1" == "apply" && "$2" == "-k" ]]; then
       exit 0 ;;
   esac
 fi
-if [[ "$1" == "get" && ( "$2" == "cpol" || "$2" == "clusterpolicies" || "$2" == "clusterpolicies.kyverno.io" ) ]]; then
-  case "$FAKE_CPOL" in
+if [[ "$1" == "get" && "$2" == "vpol,mpol,gpol,ivpol" ]]; then
+  case "$FAKE_POLICIES" in
     none)    echo "No resources found" >&2 ;;
-    partial) printf 'clusterpolicy.kyverno.io/%s\n' require-non-root disallow-privileged ;;
-    all)     sed 's|^|clusterpolicy.kyverno.io/|' "${FAKE_STATE}/all_names" ;;
+    partial) printf 'validatingpolicy.policies.kyverno.io/%s\n' require-non-root disallow-privileged ;;
+    all)     sed 's|^|validatingpolicy.policies.kyverno.io/|' "${FAKE_STATE}/all_names" ;;
     lag:*)
       g=$(( $(cat "${FAKE_STATE}/get_calls" 2>/dev/null || echo 0) + 1 ))
       echo "$g" > "${FAKE_STATE}/get_calls"
-      if (( g <= ${FAKE_CPOL#lag:} )); then
-        grep -vx 'require-resources' "${FAKE_STATE}/all_names" | sed 's|^|clusterpolicy.kyverno.io/|'
+      if (( g <= ${FAKE_POLICIES#lag:} )); then
+        grep -vx 'require-resources' "${FAKE_STATE}/all_names" | sed 's|^|validatingpolicy.policies.kyverno.io/|'
       else
-        sed 's|^|clusterpolicy.kyverno.io/|' "${FAKE_STATE}/all_names"
+        sed 's|^|validatingpolicy.policies.kyverno.io/|' "${FAKE_STATE}/all_names"
       fi ;;
   esac
   exit 0
@@ -119,18 +122,18 @@ mkdir -p "$FAKE_STATE"
 
 # The real names, from the policy files themselves — independent of the code under test.
 EXPECTED_NAMES="$(for f in $(awk '/^resources:/{r=1;next} r&&/^  - /{print $2}' "${ROOT_DIR}/policies/kustomization.yaml"); do
-  awk '/^metadata:/{m=1;next} m&&/^  name:/{print $2; exit}' "${ROOT_DIR}/policies/${f}"
+  grep -A1 '^metadata:$' "${ROOT_DIR}/policies/${f}" | sed -n 's/^  name: //p'
 done | sort)"
 printf '%s\n' "$EXPECTED_NAMES" > "${FAKE_STATE}/all_names"
 
 # Run a helper from the library in a clean subshell with the fake PATH.
 # Captures combined output in $OUT and the return code in $RC.
 run_lib() {
-  local apply="$1" cpol="$2"; shift 2
+  local apply="$1" pols="$2"; shift 2
   rm -f "${FAKE_STATE}/apply_calls" "${FAKE_STATE}/get_calls" "${FAKE_STATE}/apply_dirs"
   set +e
   OUT="$(
-    PATH="${FAKE_BIN}:${PATH}" FAKE_APPLY="$apply" FAKE_CPOL="$cpol" ROOT_DIR="$ROOT_DIR" \
+    PATH="${FAKE_BIN}:${PATH}" FAKE_APPLY="$apply" FAKE_POLICIES="$pols" ROOT_DIR="$ROOT_DIR" \
       bash -c '
         set -euo pipefail
         info() { echo "[rathsted] $*"; }
@@ -147,7 +150,7 @@ run_lib() {
 section "1. expected_policy_names reads the policy files"
 run_lib ok all expected_policy_names
 if [[ "$RC" -eq 0 && "$(printf '%s\n' "$OUT" | sort)" == "$EXPECTED_NAMES" ]]; then
-  pass "expected_policy_names lists all $(printf '%s\n' "$EXPECTED_NAMES" | wc -l | tr -d ' ') ClusterPolicies"
+  pass "expected_policy_names lists all $(printf '%s\n' "$EXPECTED_NAMES" | wc -l | tr -d ' ') policies"
 else
   fail "expected_policy_names (rc=$RC) printed: $(echo "$OUT" | tr '\n' ' ')"
 fi
@@ -461,6 +464,70 @@ else fail "EFI no var: $OUT"; fi
 if grep -q 'SELinux:.*host_selinux_mode' "${ROOT_DIR}/bootstrap/verify.sh" && grep -q 'Secure Boot:.*host_secure_boot' "${ROOT_DIR}/bootstrap/verify.sh"; then
   pass "verify.sh prints both in its Environment section"
 else fail "verify.sh does not print the SELinux mode and Secure Boot state"; fi
+
+# ─── 15. verify flags namespaces without the generated default-deny ───
+section "15. verify warns about a namespace without default-deny, and only that one"
+V="${ROOT_DIR}/bootstrap/verify.sh"
+{
+  grep -E '^(ok|warn|skip|section)\(\) ' "$V"
+  awk '/^# Default-deny coverage/{f=1} /^# End default-deny coverage/{exit} f' "$V"
+} > "${WORK}/dd.sh"
+mkdir -p "${WORK}/ddbin"
+cat > "${WORK}/ddbin/kubectl" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  "get namespaces -o name") printf 'namespace/%s\n' default kube-system kube-public kube-node-lease flux-system kyverno app-ok app-missing ;;
+  "get networkpolicy default-deny -n app-ok") exit 0 ;;
+  "get networkpolicy default-deny -n "*) exit 1 ;;
+  *) echo "unexpected kubectl $*" >&2; exit 2 ;;
+esac
+STUB
+chmod +x "${WORK}/ddbin/kubectl"
+dd_out="$(env -i HOME="$WORK" PATH="${WORK}/ddbin:/usr/bin:/bin" PASS=0 WARN=0 bash -c 'set -euo pipefail; source "$0"; echo "WARN=${WARN}"' "${WORK}/dd.sh" 2>&1)" || true
+if grep -q '^\[warn .*NetworkPolicy: app-missing (' <<<"$dd_out" && grep -q 'WARN=1' <<<"$dd_out"; then
+  pass "one warning, naming only the namespace without default-deny"
+else fail "default-deny coverage output: $(tr '\n' ' ' <<<"$dd_out" | head -c 300)"; fi
+printf '#!/usr/bin/env bash\ncase "$*" in "get namespaces -o name") printf "namespace/%%s\\n" default app-ok ;; *) exit 0 ;; esac\n' > "${WORK}/ddbin/kubectl"
+dd_out="$(env -i HOME="$WORK" PATH="${WORK}/ddbin:/usr/bin:/bin" PASS=0 WARN=0 bash -c 'set -euo pipefail; source "$0"; echo "WARN=${WARN} PASS=${PASS}"' "${WORK}/dd.sh" 2>&1)" || true
+if grep -q 'WARN=0 PASS=1' <<<"$dd_out"; then pass "all namespaces covered: an ok line, no warning"
+else fail "all-covered output: $(tr '\n' ' ' <<<"$dd_out" | head -c 300)"; fi
+
+# a failing `kubectl get namespaces` is not "covered"
+printf '#!/usr/bin/env bash\nexit 1\n' > "${WORK}/ddbin/kubectl"
+dd_out="$(env -i HOME="$WORK" PATH="${WORK}/ddbin:/usr/bin:/bin" PASS=0 WARN=0 bash -c 'set -euo pipefail; source "$0"; echo "WARN=${WARN} PASS=${PASS}"' "${WORK}/dd.sh" 2>&1)" || true
+if grep -q '^\[warn ' <<<"$dd_out" && grep -q 'WARN=1 PASS=0' <<<"$dd_out"; then pass "namespace listing fails: a warning, not an ok"
+else fail "failed-listing output: $(tr '\n' ' ' <<<"$dd_out" | head -c 300)"; fi
+# the platform namespaces verify skips are the ones the GeneratingPolicy skips
+ver_list="$(sed -n 's/.*case "${ns}" in \([a-z|-]*\)) continue.*/\1/p' "$V" | head -1 | tr '|' '\n' | sort | xargs)"
+pol_list="$(grep -o "'[a-z-][a-z-]*'" "${ROOT_DIR}/policies/baseline-networkpolicy.yaml" | tr -d "'" | sort | xargs)"
+if [[ -n "$ver_list" && "$ver_list" == "$pol_list" ]]; then pass "verify.sh and baseline-networkpolicy skip the same namespaces (${ver_list})"
+else fail "namespace lists differ: verify.sh [${ver_list}] vs policy [${pol_list}]"; fi
+
+# ─── RATHSTED_GIT_KNOWN_HOSTS: both installers pin GitHub's host keys unless overridden ───
+section "RATHSTED_GIT_KNOWN_HOSTS (install.sh, install-managed.sh)"
+GH_KEYS='github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg='
+for inst in install.sh install-managed.sh; do
+  f="${ROOT_DIR}/bootstrap/${inst}"
+  # The KNOWN_HOSTS assignment, evaluated as the installer runs it.
+  decl="$(awk '/^[[:space:]]*KNOWN_HOSTS="/{p=1} p{print} p&&/"[[:space:]]*$/{exit}' "$f")"
+  got_unset="$(unset RATHSTED_GIT_KNOWN_HOSTS; eval "$decl"; printf '%s' "$KNOWN_HOSTS")"
+  got_set="$(RATHSTED_GIT_KNOWN_HOSTS='192.0.2.5 ssh-ed25519 AAAAtest'; eval "$decl"; printf '%s' "$KNOWN_HOSTS")"
+  if [[ "$got_unset" == "$GH_KEYS" ]]; then pass "${inst}: unset, known_hosts is exactly the pinned GitHub keys"
+  else fail "${inst}: unset, known_hosts is not the pinned GitHub keys: ${got_unset:0:80}"; fi
+  if [[ "$got_set" == "192.0.2.5 ssh-ed25519 AAAAtest" ]]; then pass "${inst}: RATHSTED_GIT_KNOWN_HOSTS replaces the pinned keys"
+  else fail "${inst}: RATHSTED_GIT_KNOWN_HOSTS not used: ${got_set:0:80}"; fi
+  if grep -q -- '--from-literal=known_hosts="${KNOWN_HOSTS}"' "$f"; then pass "${inst}: the value still goes into the Flux secret's known_hosts (host-key checking on)"
+  else fail "${inst}: known_hosts no longer reaches the Flux secret"; fi
+  # Set without an SSH key (token path), the value is ignored: the installer says so on stderr.
+  warn="$(awk '/^[[:space:]]*if \[\[ -n "\$\{RATHSTED_GIT_KNOWN_HOSTS:-\}" && -z/{p=1} p{print} p&&/^[[:space:]]*fi[[:space:]]*$/{exit}' "$f")"
+  w_nokey="$( (unset RATHSTED_GIT_SSH_KEY; export RATHSTED_GIT_KNOWN_HOSTS='h ssh-ed25519 AAAA'; eval "$warn") 2>&1 >/dev/null )"
+  w_key="$( (export RATHSTED_GIT_SSH_KEY=k RATHSTED_GIT_KNOWN_HOSTS='h ssh-ed25519 AAAA'; eval "$warn") 2>&1 >/dev/null )"
+  w_none="$( (unset RATHSTED_GIT_SSH_KEY RATHSTED_GIT_KNOWN_HOSTS; eval "$warn") 2>&1 >/dev/null )"
+  if [[ -n "$warn" && "$w_nokey" == *WARNING*RATHSTED_GIT_KNOWN_HOSTS*RATHSTED_GIT_SSH_KEY* && -z "$w_key" && -z "$w_none" ]]; then
+    pass "${inst}: warns on stderr when RATHSTED_GIT_KNOWN_HOSTS is set without RATHSTED_GIT_SSH_KEY, and only then"
+  else fail "${inst}: no (or wrong) warning for RATHSTED_GIT_KNOWN_HOSTS without RATHSTED_GIT_SSH_KEY"; fi
+done
 
 # ─── Summary ───
 printf "\n${BOLD}Results: ${GREEN}${PASS} passed${RESET}"

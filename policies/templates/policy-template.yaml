@@ -1,25 +1,35 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Starting point for a new Foundations policy: copy to policies/<name>.yaml,
+# list it in policies/kustomization.yaml, and add tests. One check per
+# policy, so a PolicyException can exempt it without exempting anything else.
+# Autogen covers the Pod controllers except ReplicationController; add a
+# <name>-replicationcontrollers policy reading object.spec.template.spec if it
+# must cover that too (see policies/disallow-privileged.yaml).
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: replace-with-policy-name
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: replace-with-rule-name
-      match:
-        resources:
-          kinds:
-            - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      validate:
-        message: "replace with a plain-language failure message"
-        pattern:
-          spec:
-            containers:
-              - securityContext:
-                  readOnlyRootFilesystem: true
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - message: "replace with a plain-language failure message"
+      expression: >-
+        object.spec.containers.all(c,
+        c.?securityContext.?readOnlyRootFilesystem.orValue(false) == true)

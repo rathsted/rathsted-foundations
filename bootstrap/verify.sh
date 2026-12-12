@@ -326,7 +326,7 @@ case "${gitops_apps_rc}" in
 esac
 
 # Verify signature policy is installed
-if kubectl get clusterpolicy require-signed-images >/dev/null 2>&1; then
+if kubectl get ivpol require-signed-images >/dev/null 2>&1; then
   ok "Signature policy installed"
 else
   warn "Signature policy missing"
@@ -442,8 +442,8 @@ fi
 
 # Enforce signature policy mode in release verification
 if [[ "${RELEASE_MODE}" == "true" ]]; then
-  POLICY_MODE="$(kubectl get clusterpolicy require-signed-images -o jsonpath='{.spec.validationFailureAction}' 2>/dev/null || true)"
-  if [[ "${POLICY_MODE}" == "Audit" ]]; then
+  POLICY_MODE="$(kubectl get ivpol require-signed-images -o jsonpath='{.spec.validationActions}' 2>/dev/null || true)"
+  if [[ -n "${POLICY_MODE}" && "${POLICY_MODE}" != *Deny* ]]; then
     warn "Signature policy is in Audit mode; set to enforce for release verification"
     FAIL=1
   fi
@@ -539,6 +539,27 @@ NETPOL_COUNT="$(kubectl get networkpolicies -A --no-headers 2>/dev/null | wc -l 
 echo "  NetworkPolicies across all namespaces: ${NETPOL_COUNT}"
 kubectl get networkpolicies -A --no-headers 2>/dev/null | awk '{printf "    %-20s %s\n", $1, $2}' || true
 ok "NetworkPolicy snapshot recorded"
+
+# Default-deny coverage. The GeneratingPolicy webhook fails open (failurePolicy
+# Ignore, not configurable), so a namespace created while Kyverno was down has
+# no default-deny; the policy does not regenerate it for an existing namespace.
+NO_DENY=""
+if ! ALL_NS="$(kubectl get namespaces -o name 2>/dev/null)"; then
+  warn "could not list namespaces: default-deny coverage not checked"
+else
+  while read -r ns; do
+    ns="${ns#namespace/}"
+    [[ -n "${ns}" ]] || continue
+    case "${ns}" in kube-system|kube-public|kube-node-lease|flux-system|kyverno|default) continue ;; esac
+    kubectl get networkpolicy default-deny -n "${ns}" >/dev/null 2>&1 || NO_DENY+=" ${ns}"
+  done <<<"${ALL_NS}"
+  if [[ -z "${NO_DENY}" ]]; then
+    ok "every non-platform namespace has the default-deny NetworkPolicy"
+  else
+    warn "namespaces without the default-deny NetworkPolicy:${NO_DENY} (re-label one to make Kyverno generate it, or create it from policies/baseline-networkpolicy.yaml)"
+  fi
+fi
+# End default-deny coverage
 
 if [[ "$FAIL" -ne 0 ]]; then
   echo "[fail] One or more checks failed" >&2

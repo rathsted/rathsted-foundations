@@ -14,3 +14,4 @@ resources:
   - require-seccomp.yaml
   - baseline-networkpolicy.yaml
   - drop-all-capabilities.yaml
+  - restrict-ephemeral-containers.yaml

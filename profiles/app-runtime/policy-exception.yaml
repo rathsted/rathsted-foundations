@@ -1,4 +1,9 @@
-apiVersion: kyverno.io/v2beta1
+# Exempts the named runtime components (not every pod in the namespace) from
+# the policies their upstream images cannot meet. Kyverno ignores exceptions
+# outside the kyverno namespace; the namespace condition scopes this one to
+# app-runtime. An exception names whole policies: each legacy rule listed
+# here was the only rule of its policy.
+apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: app-runtime-registry-exception
@@ -6,37 +11,19 @@ metadata:
   annotations:
     rathsted.io/reason: "Allow docker.io images only for named runtime components (not all pods in namespace)"
 spec:
-  exceptions:
-    - policyName: restrict-registries
-      ruleNames:
-        - allowed-registries
-        - autogen-allowed-registries
-    - policyName: require-probes
-      ruleNames:
-        - liveness-readiness
-        - autogen-liveness-readiness
-    - policyName: require-readonly-rootfs
-      ruleNames:
-        - readonly-root-filesystem
-        - autogen-readonly-root-filesystem
-    - policyName: require-seccomp
-      ruleNames:
-        - seccomp-profile
-        - autogen-seccomp-profile
-  match:
-    any:
-      - resources:
-          kinds:
-            - Deployment
-            - ReplicaSet
-            - Pod
-            - Job
-          namespaces:
-            - app-runtime
-          names:
-            - traefik*
-            - nats*
-            - postgres*
-            - demo-api*
-            - demo-worker*
-            - app-runtime-smoke*
+  policyRefs:
+    - name: restrict-registries
+      kind: ValidatingPolicy
+    - name: require-probes
+      kind: ValidatingPolicy
+    - name: require-readonly-rootfs
+      kind: ValidatingPolicy
+    - name: require-seccomp
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: named-runtime-components
+      expression: >-
+        object.kind in ['Deployment', 'ReplicaSet', 'Pod', 'Job']
+        && object.metadata.?namespace.orValue('') == 'app-runtime'
+        && ['traefik', 'nats', 'postgres', 'demo-api', 'demo-worker', 'app-runtime-smoke']
+          .exists(p, object.metadata.name.startsWith(p))

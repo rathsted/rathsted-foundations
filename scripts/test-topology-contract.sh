@@ -111,8 +111,8 @@ run_lib -- render_foundations_contract_marker managed
 if [[ "$RC" -eq 0 ]]; then pass "renders (rc=0)"
 else fail "render failed (rc=$RC): $ERR"; fi
 expect_field install_mode managed
-expect_field foundations_series 2.x
-expect_field decks_v0_supported true
+expect_field foundations_series 3.x
+expect_field decks_v0_supported false
 expect_field policy_exception_support true
 expect_field topology_mode single-node
 expect_field topology_support_level baseline
@@ -157,8 +157,8 @@ run_lib "${DECKS_ENV[@]}" -- render_foundations_contract_marker managed
 if [[ "$RC" -eq 0 ]]; then pass "renders (rc=0)"
 else fail "render failed (rc=$RC): $ERR"; fi
 expect_field install_mode managed
-expect_field foundations_series 2.x
-expect_field decks_v0_supported true
+expect_field foundations_series 3.x
+expect_field decks_v0_supported false
 expect_field topology_mode managed-3-node-v1
 expect_field topology_support_level bounded
 expect_field supported_node_min 3

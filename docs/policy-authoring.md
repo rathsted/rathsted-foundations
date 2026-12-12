@@ -22,7 +22,7 @@ Add the policy file under:
 
 - `policies/`
 
-Most current baseline policies are `ClusterPolicy` objects enforced by Kyverno.
+The baseline policies are Kyverno CEL policies (`policies.kyverno.io/v1`: `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy`). See `docs/kyverno-cel-mapping.md`.
 
 Starter template:
 

@@ -11,7 +11,7 @@ resources:
   - resources/well-formed-namespace.yaml
 results:
   - policy: require-namespace-labels-bad-literal
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - well-formed-ns
     kind: Namespace

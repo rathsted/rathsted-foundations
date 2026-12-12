@@ -1,0 +1,63 @@
+# bad-deployment with spec.template.metadata.namespace: kube-system. The platform-namespace
+# exclusion must read the controller's namespace, not the template's: denied like bad-deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spoof-deployment
+  namespace: default
+  labels:
+    app.kubernetes.io/name: spoof-deployment
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bad-deployment
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bad-deployment
+      namespace: kube-system
+    spec:
+      hostNetwork: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: ghcr.io/rathsted/nginx:1.29.7-alpine
+        securityContext:
+          privileged: true
+          readOnlyRootFilesystem: false
+          capabilities:
+            add:
+            - SYS_ADMIN
+        volumeMounts:
+        - name: host
+          mountPath: /host
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+      volumes:
+      - name: host
+        hostPath:
+          path: /
+      initContainers:
+      - name: init
+        image: ghcr.io/rathsted/nginx:1.29.7-alpine
+        securityContext:
+          privileged: true
+          readOnlyRootFilesystem: false
+          capabilities:
+            add:
+            - SYS_ADMIN

@@ -8,13 +8,13 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 patches:
   - target:
-      group: kyverno.io
-      kind: ClusterPolicy
-      name: require-namespace-labels
+      group: policies.kyverno.io
+      kind: MutatingPolicy
+      name: require-namespace-labels-stamp-operator-control
     patch: |-
       - op: test
-        path: /spec/rules/0/name
-        value: stamp-operator-control
+        path: /spec/variables/0/name
+        value: operatorControl
       - op: replace
-        path: /spec/rules/0/mutate/patchStrategicMerge/metadata/labels/rathsted.io~1operator-control
-        value: foreign-provider
+        path: /spec/variables/0/expression
+        value: "'foreign-provider'"

@@ -1,0 +1,62 @@
+# bad-deployment in flux-system: a platform namespace, so no pod policy evaluates it
+# (the Flux controllers are installed there and use upstream images).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: platform-flux-system-deployment
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/name: platform-flux-system-deployment
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bad-deployment
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bad-deployment
+    spec:
+      hostNetwork: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: ghcr.io/rathsted/nginx:1.29.7-alpine
+        securityContext:
+          privileged: true
+          readOnlyRootFilesystem: false
+          capabilities:
+            add:
+            - SYS_ADMIN
+        volumeMounts:
+        - name: host
+          mountPath: /host
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+      volumes:
+      - name: host
+        hostPath:
+          path: /
+      initContainers:
+      - name: init
+        image: ghcr.io/rathsted/nginx:1.29.7-alpine
+        securityContext:
+          privileged: true
+          readOnlyRootFilesystem: false
+          capabilities:
+            add:
+            - SYS_ADMIN

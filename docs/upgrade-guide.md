@@ -18,6 +18,71 @@ To upgrade across a pin change: relabel namespaces if needed (see 1.x→2.0 sect
 
 ---
 
+## Upgrading from 2.x to 3.0
+
+3.0 moves Kyverno from v1.19.1 to v1.20.0 and rewrites every policy from the legacy `kyverno.io` `ClusterPolicy` to Kyverno's CEL policy types (`policies.kyverno.io/v1`). Kyverno 1.20 no longer enforces `ClusterPolicy`, so the Kyverno pin change cannot be done in place: `install.sh` refuses an existing cluster whose Kyverno differs from the pin. The supported path is a reinstall on a clean host, as for 2.0. Start from 2.2.3 or later: that is the version you roll back to (2.2.3 added the legacy image signature that the 2.x policies need), and 3.0 itself does not depend on it.
+
+**2.x is frozen at 2.2.3.** There will be no further 2.x releases unless a problem stops 2.x clusters from upgrading to 3.0. Kyverno v1.19, which 2.x pins, no longer receives upstream patches (`docs/known-risks.md` #6), so plan your move to 3.0.
+
+**If your cluster's Flux tracks a branch, pin it before 3.0 is published.** `rathsted-sync` rebuilds the policies from the Git ref with `prune: true` and the installer's version check does not run on that path, so a 2.x cluster on `branch: main` would pick up the 3.0 policies on Kyverno 1.19.1 and stop honouring your 2.x exceptions. Pin `rathsted-foundations` to the 2.2.x tag you run first (see the box at the top of this guide).
+
+### What changes for you
+
+| | 2.x | 3.0 |
+|---|---|---|
+| Kyverno | v1.19.1 | v1.20.0 |
+| Policy kinds | `ClusterPolicy` | `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy` (`kubectl get vpol,mpol,gpol,ivpol`) |
+| PolicyException | `kyverno.io/v2`, per rule | `policies.kyverno.io/v1`, per policy, CEL match conditions; still only honoured in the `kyverno` namespace |
+| Policy names | one policy, several rules | one policy per rule (table in `docs/kyverno-cel-mapping.md`) |
+| Contract `foundations_series` / `decks_v0_supported` | `2.x` / `true` | `3.x` / `false` |
+
+Behaviour changes to expect:
+
+- **`kubectl debug` is denied.** Ephemeral containers are refused outside `kube-system`, `flux-system` and `kyverno` by the new `restrict-ephemeral-containers`, unless a PolicyException covers the Pod. 2.x denied them only by accident (resources are forbidden on debug containers).
+- **Wildcards in `capabilities.add` are denied.** `"*"` and `"NET_BIND_*"` were let through by the 2.x policy; only `NET_BIND_SERVICE` is allowed.
+- **Policies were renamed and split.** `drop-all-capabilities` is now `drop-all-capabilities-require-drop-all` and `drop-all-capabilities-restrict-added`; `require-namespace-labels` is now `require-namespace-labels` (validation) and `require-namespace-labels-stamp-operator-control`. Pod policies have a `-replicationcontrollers` twin. Denial messages and policy reports name the new policies.
+- **A Namespace can now be created without its default-deny NetworkPolicy** if Kyverno is down at that moment (the GeneratingPolicy webhook fails open). `verify.sh` warns about it by name. See `docs/known-risks.md` #8.
+- First signature check after Kyverno starts can take longer; the image policy's webhook timeout is 30 seconds.
+
+Tooling that reads the contract (`flux-system/rathsted-foundations-contract`) and requires `foundations_series` to be `2.x`, or `decks_v0_supported` to be `true`, now refuses a 3.0 cluster on purpose: released Decks carry PolicyExceptions in the 2.x format, which Kyverno 1.20 does not honour. Such tooling must accept `3.x` once its exceptions are converted.
+
+### Steps
+
+**1. Inventory your own policy objects.** Anything you added to a 2.x cluster has to be rewritten, because Kyverno 1.20 no longer enforces the old kinds (its manifest keeps the CRDs only so existing objects can be listed).
+
+```bash
+kubectl get cpol,pol -A
+kubectl get policyexceptions.kyverno.io -A
+```
+
+Keep the output with your backup. Policies and exceptions that Foundations ships are replaced by the 3.0 ones; your own need converting.
+
+**2. Convert your PolicyExceptions.** Use the rewrite table in `docs/kyverno-cel-mapping.md` (`policyName` and `ruleNames` become `policyRefs` with the new policy name; `match` becomes a CEL `matchConditions` expression). Put them in `kyverno` as before. Exceptions that named a rule of `drop-all-capabilities` or `require-namespace-labels` must name the new policy for that rule. Also update copies of 2.x policies or exceptions in your own GitOps repository, or Flux will apply the old kinds to the new cluster, where they are accepted and silently not enforced.
+
+**3. Back up, then reinstall on a clean host.** `uninstall.sh` removes k3s and with it every PersistentVolume on local-path and everything in the cluster's datastore. The command below is a manifest snapshot only: it leaves out Secrets, ConfigMaps, PersistentVolumeClaims and the contents of volumes. Back up application data yourself first (database dumps, copies of the volume directories under `/var/lib/rancher/k3s/storage`) and export the Secrets you cannot recreate. Anything you do not back up is lost.
+
+```bash
+k3s kubectl get all -A -o yaml > pre-upgrade-backup.yaml
+./bootstrap/uninstall.sh
+git checkout v3.0.0
+RATHSTED_JURISDICTION=ca ./bootstrap/install.sh
+./bootstrap/verify.sh
+```
+
+Use the same `RATHSTED_JURISDICTION` and operator-control settings as the old install. If Flux tracks a tag, point your customer repository at `v3.0.0`.
+
+**4. Check.** All policies ready (`kubectl get vpol,mpol,gpol,ivpol`), `verify.sh` passes, and a pod that breaks a policy is denied by the new policy name. Run `kubectl debug` in an application namespace once and confirm it is denied, so the change is not a surprise later. Re-apply your converted exceptions and test each one.
+
+### Rollback
+
+Keep the old host (or its backup and the `v2.2.3` checkout) until step 4 passes. To go back, uninstall 3.0 and reinstall `v2.2.3` the same way. That is a reinstall too, so volume data comes back only from the backups you took in step 3, and anything written on 3.0 since is lost unless you back it up first; 2.x policies and exceptions are untouched in your backup. Namespaces keep their `rathsted.io/*` labels across both versions.
+
+### Not covered here
+
+This guide does not describe an in-place upgrade of a running 2.x cluster; the installer does not support one. Applying the 3.0 policies to a cluster still running Kyverno 1.19 is not supported either.
+
+---
+
 ## Upgrading from 1.x to 2.0
 
 2.0 changes the namespace label contract, so it needs one manual step **before** you upgrade.

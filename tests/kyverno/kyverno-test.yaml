@@ -47,50 +47,50 @@ resources:
 results:
   # --- bad-pod: fails everything (privileged, root, host network, docker.io, no resources/probes) ---
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   # container-level runAsNonRoot: false / runAsUser: 0 overrides the pod level
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-container-root-override
     kind: Pod
     result: fail
   - policy: disallow-privileged
-    rule: privileged
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: disallow-host-namespaces
-    rule: host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: restrict-hostpath
-    rule: hostpath
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: pass
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
@@ -98,25 +98,25 @@ results:
 
   # --- good-pod: passes all policies (ghcr.io registry) ---
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
@@ -124,13 +124,13 @@ results:
 
   # --- good-pod-localhost: passes registry check with localhost/* ---
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - good-pod-localhost
     kind: Pod
     result: pass
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - good-pod-localhost
     kind: Pod
@@ -142,31 +142,31 @@ results:
   # therefore cannot claim it, which an ownerReference-based exemption could not
   # guarantee. bad-no-probes-explicit-always is that attempt, and it still fails.
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - run-to-completion-pod
     kind: Pod
     result: skip
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-no-probes-explicit-always
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - run-to-completion-pod
     kind: Pod
     result: pass
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - run-to-completion-pod
     kind: Pod
     result: pass
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - run-to-completion-pod
     kind: Pod
@@ -174,25 +174,25 @@ results:
 
   # --- init containers: Kubernetes rejects probes on plain init containers ---
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - good-pod-init-no-probes
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - good-pod-sidecar-no-probes
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-no-probes-with-init
     kind: Pod
     result: fail
   - policy: require-probes
-    rule: autogen-liveness-readiness
+    isValidatingPolicy: true
     resources:
       - good-deployment-init-no-probes
     kind: Deployment
@@ -200,19 +200,19 @@ results:
 
   # --- bad-no-probes: passes everything except probes ---
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-no-probes
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-no-probes
     kind: Pod
     result: pass
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-no-probes
     kind: Pod
@@ -220,13 +220,13 @@ results:
 
   # --- bad-host-namespaces: only fails host namespace check ---
   - policy: disallow-host-namespaces
-    rule: host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-host-namespaces
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-host-namespaces
     kind: Pod
@@ -234,13 +234,13 @@ results:
 
   # --- bad-hostpath: only fails hostpath check ---
   - policy: restrict-hostpath
-    rule: hostpath
+    isValidatingPolicy: true
     resources:
       - bad-hostpath
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-hostpath
     kind: Pod
@@ -248,25 +248,25 @@ results:
 
   # --- bad-registry: only fails registry allowlist (quay.io not permitted) ---
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-registry
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-registry
     kind: Pod
     result: pass
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - bad-registry
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-registry
     kind: Pod
@@ -275,13 +275,13 @@ results:
   # --- bad-registry-ghcr-other: compliant except registry — a non-rathsted
   #     ghcr.io org must now be denied (allowlist scoped to ghcr.io/rathsted/*) ---
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-registry-ghcr-other
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-registry-ghcr-other
     kind: Pod
@@ -289,25 +289,25 @@ results:
 
   # --- bad-no-resources: only fails resource requirements ---
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - bad-no-resources
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-no-resources
     kind: Pod
     result: pass
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-no-resources
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-no-resources
     kind: Pod
@@ -315,13 +315,13 @@ results:
 
   # --- good-pod: passes readonly-rootfs and seccomp ---
   - policy: require-readonly-rootfs
-    rule: readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: require-seccomp
-    rule: seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
@@ -329,37 +329,37 @@ results:
 
   # --- bad-no-readonly-rootfs: fails readonly-rootfs only ---
   - policy: require-readonly-rootfs
-    rule: readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-no-readonly-rootfs
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-no-readonly-rootfs
     kind: Pod
     result: pass
   - policy: require-seccomp
-    rule: seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-no-readonly-rootfs
     kind: Pod
     result: pass
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - bad-no-readonly-rootfs
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-no-readonly-rootfs
     kind: Pod
     result: pass
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-no-readonly-rootfs
     kind: Pod
@@ -367,37 +367,37 @@ results:
 
   # --- bad-no-seccomp: fails seccomp only ---
   - policy: require-seccomp
-    rule: seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-no-seccomp
     kind: Pod
     result: fail
   - policy: require-non-root
-    rule: run-as-non-root
+    isValidatingPolicy: true
     resources:
       - bad-no-seccomp
     kind: Pod
     result: pass
   - policy: require-readonly-rootfs
-    rule: readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-no-seccomp
     kind: Pod
     result: pass
   - policy: require-resources
-    rule: require-requests-limits
+    isValidatingPolicy: true
     resources:
       - bad-no-seccomp
     kind: Pod
     result: pass
   - policy: require-probes
-    rule: liveness-readiness
+    isValidatingPolicy: true
     resources:
       - bad-no-seccomp
     kind: Pod
     result: pass
   - policy: restrict-registries
-    rule: allowed-registries
+    isValidatingPolicy: true
     resources:
       - bad-no-seccomp
     kind: Pod
@@ -406,35 +406,35 @@ results:
   # --- namespace tests (R3 sovereignty contract) ---
   # good-ns: owner+environment+rathsted.io/jurisdiction (ca, in enum) → passes validation
   - policy: require-namespace-labels
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - good-ns
     kind: Namespace
     result: pass
   # bad-ns: no labels at all → rejected
   - policy: require-namespace-labels
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - bad-ns
     kind: Namespace
     result: fail
   # malformed jurisdiction value ('global' not in ca|us|fr) → rejected
   - policy: require-namespace-labels
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - bad-ns-jurisdiction-value
     kind: Namespace
     result: fail
   # missing jurisdiction label → rejected
   - policy: require-namespace-labels
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - bad-ns-jurisdiction-missing
     kind: Namespace
     result: fail
   # mutation: author-set operator-control 'rathsted' is overwritten to the rendered literal
-  - policy: require-namespace-labels
-    rule: stamp-operator-control
+  - policy: require-namespace-labels-stamp-operator-control
+    isMutatingPolicy: true
     resources:
       - author-control-ns
     kind: Namespace
@@ -443,15 +443,15 @@ results:
   # system namespaces: excluded from both rules, so background reports skip
   # them as admission (resourceFilters) does
   - policy: require-namespace-labels
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - kube-system
       - kube-public
       - kube-node-lease
     kind: Namespace
     result: skip
-  - policy: require-namespace-labels
-    rule: stamp-operator-control
+  - policy: require-namespace-labels-stamp-operator-control
+    isMutatingPolicy: true
     resources:
       - kube-system
       - kube-public
@@ -460,7 +460,7 @@ results:
     result: skip
   # default is not excluded: unlabelled, it fails
   - policy: require-namespace-labels
-    rule: validate-namespace-labels
+    isValidatingPolicy: true
     resources:
       - default
     kind: Namespace
@@ -468,70 +468,70 @@ results:
 
   # --- drop-all-capabilities tests ---
   # good-pod drops ALL caps and adds none → both rules pass
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   # bad-no-drop-all: no capabilities.drop set → require-drop-all fails;
   # restrict-added-capabilities passes (no add list)
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-no-drop-all
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-no-drop-all
     kind: Pod
     result: pass
   # bad-extra-capability drops ALL but adds SYS_ADMIN → require-drop-all passes;
   # restrict-added-capabilities fails (only NET_BIND_SERVICE is allowed)
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-extra-capability
     kind: Pod
     result: pass
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-extra-capability
     kind: Pod
     result: fail
   # bad-no-capabilities-field: no `capabilities` block at all → require-drop-all fails
   # (pattern matching catches absent fields). restrict-added-capabilities passes (no add list).
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-no-capabilities-field
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-no-capabilities-field
     kind: Pod
     result: pass
   # bad-empty-drop: `capabilities.drop: []` → require-drop-all fails (array missing ALL).
   # restrict-added-capabilities passes (no add list).
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-empty-drop
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-empty-drop
     kind: Pod

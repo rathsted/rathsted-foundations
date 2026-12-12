@@ -113,7 +113,7 @@ info "Topology contract: ${CONTRACT_TOPOLOGY_MODE} (${CONTRACT_TOPOLOGY_LEVEL}, 
 step "2/5  Flux + Supply Chain Tools"
 
 # Version pins — same as install.sh
-KYVERNO_VERSION="${RATHSTED_KYVERNO_VERSION:-v1.19.1}"
+KYVERNO_VERSION="${RATHSTED_KYVERNO_VERSION:-v1.20.0}"
 FLUX_VERSION="${RATHSTED_FLUX_VERSION:-2.9.6}"
 COSIGN_VERSION="${RATHSTED_COSIGN_VERSION:-v3.1.3}"
 SYFT_VERSION="${RATHSTED_SYFT_VERSION:-v1.54.0}"
@@ -237,7 +237,7 @@ fi
 apply_policies_with_retry "${POLICY_DIR}" || { echo "[rathsted] Baseline policies failed; refusing to continue" >&2; exit 1; }
 
 # Overlay rendered policies from config/rendered/ if `make configure` has been run.
-# These rendered files replace the two ClusterPolicies (restrict-registries,
+# These rendered files replace the two policies (restrict-registries,
 # require-signed-images) with customer-specific versions; the baseline presence
 # check above still guards the full policy set.
 RENDERED_POLICIES="${ROOT_DIR}/config/rendered"
@@ -272,11 +272,15 @@ else
   CLEANUP_DIRS+=("${tmpdir}")
 
   SECRET_REF=""
+  if [[ -n "${RATHSTED_GIT_KNOWN_HOSTS:-}" && -z "${RATHSTED_GIT_SSH_KEY:-}" ]]; then
+    echo "[rathsted] WARNING: RATHSTED_GIT_KNOWN_HOSTS is set but RATHSTED_GIT_SSH_KEY is not; the host key is only used with an SSH key and is ignored here." >&2
+  fi
   if [[ -n "${RATHSTED_GIT_SSH_KEY:-}" ]]; then
     info "Configuring Flux GitRepository auth (SSH key)"
-    # Pinned GitHub host keys
-    KNOWN_HOSTS="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg="
+    # Pinned GitHub host keys; RATHSTED_GIT_KNOWN_HOSTS replaces them for a
+    # self-hosted Git server (host-key checking stays on).
+    KNOWN_HOSTS="${RATHSTED_GIT_KNOWN_HOSTS:-github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=}"
     cred_tmpdir="$(mktemp -d)"
     chmod 700 "${cred_tmpdir}"
     CLEANUP_DIRS+=("${cred_tmpdir}")

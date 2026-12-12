@@ -11,34 +11,59 @@
 # hostNetwork Deployment was admitted and only its Pods were denied later, by
 # the ReplicaSet controller.
 #
-# kyverno test (CLI v1.19.1) reports an expected result whose rule produced no
-# response as Pass/Excluded, so tests/kyverno/controllers/kyverno-test.yaml
-# alone cannot catch a rule that never runs. This script counts real responses
-# from kyverno apply:
+# Since the move to Kyverno's CEL policy types (Foundations 3.0) each check
+# is a ValidatingPolicy that matches Pod only, with spec.autogen.podControllers
+# for DaemonSet, Deployment, Job, StatefulSet and CronJob, plus a
+# <policy>-replicationcontrollers twin that reads a ReplicationController's
+# template (autogen does not cover ReplicationController).
+#
+# kyverno test (CLI 1.19 and 1.20) reports an expected result whose policy
+# produced no response as Pass/Excluded, so tests/kyverno/controllers/kyverno-test.yaml
+# alone cannot catch a policy that never runs. This script counts real
+# responses from kyverno apply:
 #
 #   1. each bad-* fixture (Pod, Deployment, StatefulSet, DaemonSet, Job,
-#      CronJob, ReplicationController) fails every rule of every policy above,
-#      under the rule name Kyverno gives it: <rule> for Pod, autogen-<rule>
-#      for Deployment, StatefulSet, DaemonSet, Job and ReplicationController,
-#      autogen-cronjob-<rule> for CronJob
+#      CronJob, ReplicationController) fails every policy of every file above:
+#      <policy> for Pod and the autogen controllers, <policy>-replicationcontrollers
+#      for ReplicationController
 #   1b. each badinit-* fixture (compliant main container, violating
-#      initContainer) fails every rule of the four container-level policies
-#      under the same rule names, so dropping initContainers from a policy
-#      fails the check
-#   2. each good-* fixture passes every rule: the pass count equals rules x
-#      fixtures, so a rule that is skipped or never evaluated fails the check
-#   3. each policy matches Pod only and pins autogen to the controllers the
-#      rule used to list plus ReplicationController, as the default autogen
-#      of the other Pod policies does (ReplicaSet is in Kyverno's
-#      resourceFilters): DaemonSet,Deployment,Job,StatefulSet,
-#      ReplicationController,CronJob
+#      initContainer) fails every policy of the four container-level files
+#      under the same names, so dropping initContainers from a policy fails
+#      the check
+#   2. each good-* fixture passes every policy: the pass count equals policies
+#      x fixtures, so a policy that is skipped or never evaluated fails the check
+#   3. each file holds, per policy, one Pod-only policy with autogen for
+#      daemonsets, deployments, jobs, statefulsets and cronjobs, and one
+#      <policy>-replicationcontrollers policy matching replicationcontrollers
+#      only (ReplicaSet is in Kyverno's resourceFilters)
+#   5. the platform-namespace exclusion reads the controller's own namespace:
+#      a controller whose pod template claims metadata.namespace: kube-system
+#      (spoof-*) fails every pod policy its bad-* original fails, and a
+#      bad-deployment in flux-system or kube-system gets no result at all
+#   6. each <name>-replicationcontrollers twin equals its base policy apart
+#      from the name, the autogen block, the resource (replicationcontrollers)
+#      and the template path (object.spec.template.spec): a fix to one cannot
+#      silently skip the other
+#   7. restrict-ephemeral-containers (kubectl debug goes through the
+#      pods/ephemeralcontainers subresource, which a pods rule does not match
+#      and which would turn autogen off if added to the Pod policies): one
+#      ValidatingPolicy, Deny, background off, no autogen, UPDATE on
+#      pods/ephemeralcontainers only, listed in the kustomization; it loads on
+#      this CLI and changes no other policy's verdict. The CLI cannot send a
+#      subresource request, so its own verdict is proven on a cluster.
+#   8. every policy that matches pods, replicationcontrollers or
+#      pods/ephemeralcontainers (the ImageValidatingPolicy and the make
+#      configure templates included) excludes the platform namespaces with the
+#      same namespaceSelector block
+#   9. require-signed-images (and its template) use the 30s webhook timeout
+#  10. every policy name fits a 63-byte label name (Kyverno labels reports with it)
 #   4. the controller manifests Foundations ships (examples, the app-runtime
 #      profile, the GitOps demo app, plus EXTRA_MANIFESTS) are admitted by
-#      these policies with the repo's PolicyExceptions (plus EXTRA_EXCEPTIONS),
-#      which name the autogen rules; only exceptions in the kyverno namespace
-#      count (Kyverno ignores the others, kyverno apply does not) and any other
-#      fails the check; the exception set is load-bearing: some policy admits
-#      the manifests only with it
+#      these policies with the repo's PolicyExceptions (plus EXTRA_EXCEPTIONS);
+#      only exceptions in the kyverno namespace count (Kyverno ignores the
+#      others, kyverno apply does not) and any other fails the check; the
+#      exception set is load-bearing: some policy admits the manifests only
+#      with it
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -55,25 +80,25 @@ fail() { printf '%b✗%b %s\n' "$RED" "$RESET" "$1" >&2; FAIL=$((FAIL + 1)); }
 
 command -v kyverno >/dev/null 2>&1 || { echo "kyverno CLI not found" >&2; exit 1; }
 
-# policy file (without .yaml) and its rule names
+# policy file (without .yaml) and the Pod policies it holds
 POLICIES=(
-  "disallow-privileged:privileged"
-  "drop-all-capabilities:require-drop-all,restrict-added-capabilities"
-  "require-seccomp:seccomp-profile"
-  "require-readonly-rootfs:readonly-root-filesystem"
-  "disallow-host-namespaces:host-namespaces"
-  "restrict-hostpath:hostpath"
+  "disallow-privileged:disallow-privileged"
+  "drop-all-capabilities:drop-all-capabilities-require-drop-all,drop-all-capabilities-restrict-added"
+  "require-seccomp:require-seccomp"
+  "require-readonly-rootfs:require-readonly-rootfs"
+  "disallow-host-namespaces:disallow-host-namespaces"
+  "restrict-hostpath:restrict-hostpath"
 )
 # fixture suffix and kind
 KINDS=(pod:Pod deployment:Deployment statefulset:StatefulSet daemonset:DaemonSet job:Job cronjob:CronJob
   replicationcontroller:ReplicationController)
-AUTOGEN="DaemonSet,Deployment,Job,StatefulSet,ReplicationController,CronJob"
+AUTOGEN="[daemonsets, deployments, jobs, statefulsets, cronjobs]"
 
-rule_name() {
+# the policy that evaluates kind $1 for Pod policy $2
+policy_for() {
   case "$1" in
-    Pod) printf '%s' "$2" ;;
-    CronJob) printf 'autogen-cronjob-%s' "$2" ;;
-    *) printf 'autogen-%s' "$2" ;;
+    ReplicationController) printf '%s-replicationcontrollers' "$2" ;;
+    *) printf '%s' "$2" ;;
   esac
 }
 
@@ -85,13 +110,21 @@ for entry in "${POLICIES[@]}"; do
   IFS=',' read -r -a rules <<<"${entry#*:}"
   file="${ROOT}/policies/${policy}.yaml"
 
-  # 3. Pod-only match, explicit autogen controllers (grep, no PyYAML: the
-  # public CI runner does not install it)
-  if grep -qxF "    pod-policies.kyverno.io/autogen-controllers: ${AUTOGEN}" "$file" \
-    && grep -qE '^ +- Pod$' "$file" \
-    && ! grep -qE '^ +- (Deployment|StatefulSet|DaemonSet|Job|CronJob|ReplicaSet|ReplicationController)$' "$file"
-  then pass "${policy}: every rule matches Pod only; autogen-controllers is ${AUTOGEN}"
-  else fail "${policy}: rules must match Pod only with autogen-controllers ${AUTOGEN}"; fi
+  # 3. per Pod policy: Pod-only match with autogen, and a ReplicationController
+  # twin (grep, no PyYAML: the public CI runner does not install it)
+  n="${#rules[@]}"
+  names_ok=1
+  for r in "${rules[@]}"; do
+    grep -qxF "  name: ${r}" "$file" && grep -qxF "  name: ${r}-replicationcontrollers" "$file" || names_ok=0
+  done
+  if [[ "$names_ok" -eq 1 ]] \
+    && [[ "$(grep -c '^kind: ValidatingPolicy$' "$file")" -eq $((2 * n)) ]] \
+    && [[ "$(grep -cxF '      controllers: '"${AUTOGEN}" "$file")" -eq "$n" ]] \
+    && [[ "$(grep -cxF '        resources: [pods]' "$file")" -eq "$n" ]] \
+    && [[ "$(grep -cxF '        resources: [replicationcontrollers]' "$file")" -eq "$n" ]] \
+    && [[ "$(grep -cE '^ +resources: \[' "$file")" -eq $((2 * n)) ]]
+  then pass "${policy}: each policy matches Pod only with autogen ${AUTOGEN}, plus a -replicationcontrollers twin"
+  else fail "${policy}: each policy must match Pod only with autogen ${AUTOGEN} and have a -replicationcontrollers twin"; fi
 
   qualities=(bad good)
   # container-level policies: badinit-* fixtures (compliant main container,
@@ -121,7 +154,7 @@ for entry in "${POLICIES[@]}"; do
       continue
     fi
 
-    # 1. bad, badinit: every (kind, rule) pair fails under its rule name
+    # 1. bad, badinit: every (kind, policy) pair fails under its policy name
     if [[ "$nfail" -ne "$want" ]]; then
       fail "${policy}: non-compliant fixtures want ${want} fails; got ${summary}"
     fi
@@ -129,21 +162,171 @@ for entry in "${POLICIES[@]}"; do
       kind="${k#*:}"
       name="${quality}-${k%%:*}"
       for r in "${rules[@]}"; do
-        rn="$(rule_name "$kind" "$r")"
-        # kyverno apply prints the failing resource, then one line per rule
-        if awk -v res="default/${kind}/${name} failed:" -v rn="$rn" '
-            index($0, "-> resource " res) { inres = 1; next }
-            /^policy / { inres = 0 }
-            inres && $0 ~ ("^[0-9]+ - " rn " ") { found = 1 }
-            END { exit !found }' "$out"; then
-          pass "${policy}: ${kind} ${name} denied by ${rn}"
+        pn="$(policy_for "$kind" "$r")"
+        # kyverno apply prints one line per failing (policy, resource)
+        if grep -qxF "policy ${pn} -> resource default/${kind}/${name} failed:" "$out"; then
+          pass "${policy}: ${kind} ${name} denied by ${pn}"
         else
-          fail "${policy}: ${kind} ${name} not denied by ${rn}"
+          fail "${policy}: ${kind} ${name} not denied by ${pn}"
         fi
       done
     done
   done
 done
+
+# 5. platform-namespace exclusion, over every pod ValidatingPolicy file
+pod_files=()
+for f in "${ROOT}"/policies/*.yaml; do
+  grep -q '^kind: ValidatingPolicy$' "$f" && grep -qxF '        resources: [pods]' "$f" && pod_files+=("$f")
+done
+fails_for() { # apply output, namespace/kind/name -> the failing policy names, sorted
+  sed -n "s|^policy \([^ ]*\) -> resource ${2} failed:\$|\1|p" "$1" | sort -u | tr '\n' ' '
+}
+out="${WORK}/spoof.txt"
+kyverno apply "${pod_files[@]}" -r "${RES}/bad-deployment.yaml" -r "${RES}/bad-cronjob.yaml" \
+  -r "${RES}/spoof-deployment.yaml" -r "${RES}/spoof-cronjob.yaml" --remove-color >"$out" 2>&1 || true
+for k in Deployment:deployment CronJob:cronjob; do
+  want="$(fails_for "$out" "default/${k%%:*}/bad-${k#*:}")"
+  got="$(fails_for "$out" "default/${k%%:*}/spoof-${k#*:}")"
+  if [[ -n "$want" && "$got" == "$want" ]]; then
+    pass "spoof-${k#*:} (template namespace kube-system) denied by the same ${#pod_files[@]}-file policy set as bad-${k#*:}: ${got}"
+  else fail "spoof-${k#*:}: denied by '${got}', bad-${k#*:} by '${want}' (the exclusion must read the controller's namespace)"; fi
+done
+for ns in flux-system kube-system; do
+  out="${WORK}/platform-${ns}.txt"
+  kyverno apply "${pod_files[@]}" -r "${RES}/platform-${ns}-deployment.yaml" --remove-color >"$out" 2>&1 || true
+  summary="$(grep -E '^pass: [0-9]+, fail: [0-9]+' "$out" || true)"
+  if [[ "$summary" == "pass: 0, fail: 0, warn: 0, error: 0,"* ]]; then
+    pass "bad-deployment in ${ns}: no pod policy evaluates it (${summary})"
+  else fail "bad-deployment in ${ns} is evaluated: ${summary:-no summary} $(grep -E 'failed:$' "$out" | head -3 | tr '\n' ' ')"; fi
+done
+
+# 6. ReplicationController twins equal their base (stdlib only: the public CI
+# runner has no PyYAML)
+twin_out="$(python3 - "${ROOT}"/policies/*.yaml <<'PY'
+import re, sys
+for f in sys.argv[1:]:
+    docs, need = {}, []
+    for d in open(f).read().split("\n---\n"):
+        m = re.search(r"(?m)^  name: (\S+)$", d)
+        if m:
+            docs[m.group(1)] = "\n".join(l for l in d.strip("\n").splitlines() if not l.startswith("#"))
+            # every Pod ValidatingPolicy needs a twin, except require-probes
+            # (the legacy policy did not cover ReplicationController)
+            if (re.search(r"(?m)^kind: ValidatingPolicy$", d) and re.search(r"(?m)^        resources: \[pods\]$", d)
+                    and m.group(1) != "require-probes"):
+                need.append(m.group(1))
+    for base in need:
+        if base + "-replicationcontrollers" not in docs:
+            print(f"FAIL {f.rsplit('/', 1)[-1]}: {base} has no {base}-replicationcontrollers twin")
+    for name in sorted(docs):
+        if not name.endswith("-replicationcontrollers"):
+            continue
+        base = name[: -len("-replicationcontrollers")]
+        if base not in docs:
+            print(f"FAIL {f}: {name} has no base policy {base}"); continue
+        want = docs[base].replace(f"  name: {base}\n", f"  name: {name}\n", 1)
+        want = re.sub(r"(?m)^  autogen:\n    podControllers:\n      controllers: \[[^]]*\]\n", "", want)
+        want = want.replace("        resources: [pods]", "        resources: [replicationcontrollers]")
+        want = re.sub(r"object\.spec\b(?!\.template)", "object.spec.template.spec", want)
+        print(("OK " if want == docs[name] else "FAIL ") + f"{f.rsplit('/', 1)[-1]}: {name}")
+PY
+)"
+n_ok="$(grep -c '^OK ' <<<"$twin_out" || true)"
+if [[ "$n_ok" -eq 10 ]] && ! grep -q '^FAIL ' <<<"$twin_out"; then
+  pass "${n_ok} -replicationcontrollers twins equal their base policy (name, autogen, resource, template path aside)"
+else fail "ReplicationController twins: ${n_ok} of 10 equal their base; $(grep '^FAIL ' <<<"$twin_out" | tr '\n' ' ')"; fi
+
+# 7. restrict-ephemeral-containers
+EPH="${ROOT}/policies/restrict-ephemeral-containers.yaml"
+eph_static="$(python3 - "$EPH" "${ROOT}/policies/kustomization.yaml" <<'PY'
+import os, re, sys
+f, kust = sys.argv[1], sys.argv[2]
+if not os.path.exists(f):
+    print("FAIL policies/restrict-ephemeral-containers.yaml does not exist"); sys.exit()
+t = "\n".join(l for l in open(f).read().splitlines() if not l.lstrip().startswith("#"))
+want = {
+    "one document": t.count("\nkind: ") + t.startswith("kind: ") == 1 and "\n---\n" not in t,
+    "kind ValidatingPolicy": re.search(r"(?m)^kind: ValidatingPolicy$", t),
+    "name restrict-ephemeral-containers": re.search(r"(?m)^  name: restrict-ephemeral-containers$", t),
+    "validationActions [Deny]": re.search(r"(?m)^  validationActions:\n    - Deny$", t),
+    "background off": re.search(r"(?m)^    background:\n      enabled: false$", t),
+    "no autogen": "autogen:" not in t,
+    "one resourceRule": len(re.findall(r"(?m)^      - apiGroups:", t)) == 1,
+    "UPDATE only": re.search(r"(?m)^        operations: \[UPDATE\]$", t),
+    "pods/ephemeralcontainers only": re.search(r"(?m)^        resources: \[pods/ephemeralcontainers\]$", t),
+    "denies any ephemeral container": "object.spec.?ephemeralContainers.orValue([]).size() == 0" in t,
+    "listed in policies/kustomization.yaml": re.search(r"(?m)^  - restrict-ephemeral-containers\.yaml$", open(kust).read()),
+}
+for k, ok in want.items():
+    print(("OK " if ok else "FAIL ") + k)
+PY
+)"
+if ! grep -q '^FAIL ' <<<"$eph_static"; then
+  pass "restrict-ephemeral-containers: $(grep -c '^OK ' <<<"$eph_static") static checks (Deny, background off, no autogen, UPDATE pods/ephemeralcontainers only, listed)"
+else fail "restrict-ephemeral-containers: $(grep '^FAIL ' <<<"$eph_static" | sed 's/^FAIL //' | tr '\n' ';')"; fi
+if [[ -f "$EPH" ]]; then
+  out="${WORK}/eph-load.txt"
+  kyverno apply "$EPH" -r "${RES}/bad-pod.yaml" --remove-color >"$out" 2>&1 || true
+  if grep -qE '^pass: 0, fail: 0, warn: 0, error: 0,' "$out" && ! grep -qiE '^error|failed to load|panic:' "$out"; then
+    pass "restrict-ephemeral-containers loads on this CLI and matches no plain Pod request"
+  else fail "restrict-ephemeral-containers does not load cleanly: $(head -3 "$out" | tr '\n' ' ')"; fi
+  others=()
+  for f in "${ROOT}"/policies/*.yaml; do
+    case "${f##*/}" in kustomization.yaml|require-signed-images.yaml|restrict-ephemeral-containers.yaml) continue ;; esac
+    others+=("$f")
+  done
+  rargs=(-r "${RES}/bad-pod.yaml" -r "${RES}/bad-deployment.yaml" -r "${RES}/bad-cronjob.yaml" -r "${RES}/good-pod.yaml" -r "${RES}/bad-replicationcontroller.yaml")
+  kyverno apply "${others[@]}" "${rargs[@]}" --remove-color 2>&1 | grep -E 'failed:$|^pass: ' | sort >"${WORK}/eph-without.txt" || true
+  kyverno apply "${others[@]}" "$EPH" "${rargs[@]}" --remove-color 2>&1 | grep -E 'failed:$|^pass: ' | sort >"${WORK}/eph-with.txt" || true
+  if [[ -s "${WORK}/eph-without.txt" ]] && cmp -s "${WORK}/eph-without.txt" "${WORK}/eph-with.txt"; then
+    pass "adding restrict-ephemeral-containers changes no other policy's verdict ($(grep '^pass: ' "${WORK}/eph-with.txt"))"
+  else fail "restrict-ephemeral-containers changes other verdicts: $(diff "${WORK}/eph-without.txt" "${WORK}/eph-with.txt" | head -4 | tr '\n' ' ')"; fi
+fi
+
+# 9. image verification gets the longest webhook timeout: the first
+# signature check after Kyverno starts fetches the Sigstore trust root and
+# took over the 10s default on a kind cluster, denying a signed image.
+to_bad=""
+for f in "${ROOT}/policies/require-signed-images.yaml" "${ROOT}/policies/templates/require-signed-images.yaml.tmpl"; do
+  grep -qE '^  webhookConfiguration:$' "$f" && grep -qE '^    timeoutSeconds: 30$' "$f" || to_bad+=" ${f##*/}"
+done
+if [[ -z "$to_bad" ]]; then pass "require-signed-images (policy and template) set webhookConfiguration.timeoutSeconds: 30"
+else fail "webhookConfiguration.timeoutSeconds: 30 missing in:${to_bad}"; fi
+
+# 10. Kyverno labels each report with vpol.kyverno.io/<policy name>; a label
+# name is at most 63 bytes, and one longer name makes the reports controller
+# reject every report it is in (all background results were lost on a kind
+# cluster with a 72-character twin name).
+long_names="$(for f in "${ROOT}"/policies/*.yaml "${ROOT}"/policies/templates/*; do
+  awk '/^---/{m=0} /^metadata:/{m=1;next} m&&/^  name:/{print $2; m=0}' "$f"
+done | awk 'length($0) > 63')"
+if [[ -z "$long_names" ]]; then pass "every policy name fits a 63-byte label name (Kyverno report labels)"
+else fail "policy names over 63 bytes: $(tr '\n' ' ' <<<"$long_names")"; fi
+
+# 8. one namespaceSelector for every policy that matches pods or their controllers
+sel_out="$(python3 - "${ROOT}"/policies/*.yaml "${ROOT}"/policies/templates/* <<'PY'
+import re, sys
+SEL = """  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+"""
+for f in sys.argv[1:]:
+    for d in open(f).read().split("\n---\n"):
+        if not re.search(r"(?m)^        resources: \[(pods|replicationcontrollers|pods/ephemeralcontainers)\]$", d):
+            continue
+        m = re.search(r"(?m)^  name: (\S+)$", d)
+        name = m.group(1) if m else "?"
+        print(("OK " if SEL in d else "FAIL ") + f.rsplit("/", 1)[-1] + ":" + name)
+PY
+)"
+if [[ "$(grep -c '^OK ' <<<"$sel_out")" -gt 0 ]] && ! grep -q '^FAIL ' <<<"$sel_out" \
+   && grep -q '^OK require-signed-images.yaml:require-signed-images$' <<<"$sel_out"; then
+  pass "$(grep -c '^OK ' <<<"$sel_out") pod, controller and ephemeral policies (require-signed-images and the templates included) exclude kube-system, flux-system and kyverno by namespaceSelector"
+else fail "namespaceSelector missing or different: $(grep '^FAIL ' <<<"$sel_out" | tr '\n' ' ') $(grep -q '^OK require-signed-images' <<<"$sel_out" || echo 'require-signed-images not checked')"; fi
 
 # 4. shipped controllers admitted with the shipped exceptions.
 # EXTRA_MANIFESTS and EXTRA_EXCEPTIONS (space-separated paths relative to the

@@ -75,7 +75,7 @@ sign: ## Sign your image with cosign (IMAGE=registry/name:tag)
 	@if [[ ! -f "$(KEY)" ]]; then echo "cosign key not found: $(KEY)"; exit 1; fi
 	@command -v docker >/dev/null 2>&1 || { echo "docker not found (needed to resolve the image digest)"; exit 1; }
 	@# Sign by digest so a tag that moves later is not blessed. The second signature is the legacy .sig tag:
-	@# Kyverno 1.19 ClusterPolicy verifyImages cannot read the bundle format (the CEL path reads the bundle).
+	@# Kyverno 1.19 legacy image verification (2.x) cannot read the bundle format (the CEL path reads the bundle).
 	@ref="$(IMAGE)"; \
 	case "$$ref" in *@sha256:*) ;; *) d="$$(docker buildx imagetools inspect "$$ref" --format '{{json .Manifest.Digest}}' | tr -d '"')"; \
 	  [[ "$$d" == sha256:* ]] || { echo "could not resolve digest for $$ref"; exit 1; }; ref="$${ref%:*}@$$d";; esac; \

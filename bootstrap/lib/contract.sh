@@ -76,9 +76,9 @@ metadata:
 data:
   contract_version: "${contract_version}"
   foundations_version: "${foundations_version}"
-  foundations_series: "2.x"
+  foundations_series: "3.x"
   install_mode: "${install_mode}"
-  decks_v0_supported: "true"
+  decks_v0_supported: "false"
   policy_exception_support: "true"
   topology_mode: "${CONTRACT_TOPOLOGY_MODE}"
   topology_support_level: "${CONTRACT_TOPOLOGY_LEVEL}"

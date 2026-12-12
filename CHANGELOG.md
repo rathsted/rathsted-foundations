@@ -6,6 +6,41 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-12
+
+### Breaking
+- **Foundations 3.0 runs Kyverno v1.20.0 with Kyverno's CEL policy types.** The 13
+  `ClusterPolicy` objects became `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`
+  and `ImageValidatingPolicy`. Kyverno 1.20 does not enforce `ClusterPolicy`: convert your
+  own policies and PolicyExceptions (`docs/kyverno-cel-mapping.md`), then reinstall on a
+  clean host. There is no in-place upgrade; see "Upgrading from 2.x to 3.0" in
+  `docs/upgrade-guide.md`.
+- **PolicyExceptions use `policies.kyverno.io/v1`**: one entry per policy, matched with a
+  CEL expression. They still count only in the `kyverno` namespace.
+- **Policies were renamed and split**, for example `drop-all-capabilities` is now
+  `drop-all-capabilities-require-drop-all` and `drop-all-capabilities-restrict-added`.
+  Denial messages and policy reports use the new names.
+- **`kubectl debug` is denied** in application namespaces (new
+  `restrict-ephemeral-containers`) unless a PolicyException covers the Pod.
+- **Wildcard `capabilities.add` values such as `*` are denied.**
+- **A Namespace can be created without its default-deny NetworkPolicy** if Kyverno is down
+  at that moment. `verify.sh` warns about it by name. See `docs/known-risks.md` #8.
+- **The Foundations contract reports `foundations_series: "3.x"` and
+  `decks_v0_supported: "false"`.** Tooling that checks for `2.x` must accept `3.x`;
+  Decks releases built for 2.x refuse a 3.0 cluster until they are updated.
+- **2.x is frozen at 2.2.3.** No further 2.x releases unless something blocks the upgrade
+  to 3.0; Kyverno v1.19 no longer receives upstream patches.
+
+### Added
+- `RATHSTED_GIT_KNOWN_HOSTS` (`install.sh`, `install-managed.sh`): known_hosts line(s) for
+  a self-hosted Git server, used in the Flux secret in place of the pinned GitHub keys.
+  Unset, the GitHub keys are used as before; host-key checking stays on.
+  Get the host key out of band, from the server or its administrator: copying an
+  unverified `ssh-keyscan` result defeats the pin. It is ignored (with a warning) unless
+  `RATHSTED_GIT_SSH_KEY` is set.
+- The signature check on `ghcr.io/rathsted/*` images has a 30 second timeout; the first
+  check after Kyverno starts can be slow.
+
 ## [2.2.3] — 2026-12-11
 
 ### Fixed

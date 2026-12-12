@@ -50,809 +50,899 @@ resources:
   - resources/good-job.yaml
   - resources/good-cronjob.yaml
   - resources/good-replicationcontroller.yaml
+  - resources/spoof-deployment.yaml
+  - resources/spoof-cronjob.yaml
 results:
   # --- disallow-privileged / privileged ---
   - policy: disallow-privileged
-    rule: privileged
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: disallow-privileged
-    rule: privileged
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: disallow-privileged
-    rule: privileged
+    isValidatingPolicy: true
     resources:
       - badinit-pod
     kind: Pod
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - badinit-deployment
     kind: Deployment
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - badinit-statefulset
     kind: StatefulSet
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - badinit-daemonset
     kind: DaemonSet
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
   - policy: disallow-privileged
-    rule: autogen-privileged
+    isValidatingPolicy: true
     resources:
       - badinit-job
     kind: Job
     result: fail
   - policy: disallow-privileged
-    rule: autogen-cronjob-privileged
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
   - policy: disallow-privileged
-    rule: autogen-cronjob-privileged
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
   - policy: disallow-privileged
-    rule: autogen-cronjob-privileged
+    isValidatingPolicy: true
     resources:
       - badinit-cronjob
     kind: CronJob
     result: fail
-  - policy: disallow-privileged
-    rule: autogen-privileged
+  - policy: disallow-privileged-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: disallow-privileged
-    rule: autogen-privileged
+  - policy: disallow-privileged-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
-  - policy: disallow-privileged
-    rule: autogen-privileged
+  - policy: disallow-privileged-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - badinit-replicationcontroller
     kind: ReplicationController
     result: fail
   # --- drop-all-capabilities / require-drop-all ---
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
-  - policy: drop-all-capabilities
-    rule: require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - badinit-pod
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - badinit-deployment
     kind: Deployment
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - badinit-statefulset
     kind: StatefulSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - badinit-daemonset
     kind: DaemonSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - badinit-job
     kind: Job
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-cronjob-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-cronjob-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-cronjob-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
     resources:
       - badinit-cronjob
     kind: CronJob
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-require-drop-all
+  - policy: drop-all-capabilities-require-drop-all-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - badinit-replicationcontroller
     kind: ReplicationController
     result: fail
   # --- drop-all-capabilities / restrict-added-capabilities ---
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
-  - policy: drop-all-capabilities
-    rule: restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - badinit-pod
     kind: Pod
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - badinit-deployment
     kind: Deployment
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - badinit-statefulset
     kind: StatefulSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - badinit-daemonset
     kind: DaemonSet
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - badinit-job
     kind: Job
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-cronjob-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-cronjob-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-cronjob-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
     resources:
       - badinit-cronjob
     kind: CronJob
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
-  - policy: drop-all-capabilities
-    rule: autogen-restrict-added-capabilities
+  - policy: drop-all-capabilities-restrict-added-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - badinit-replicationcontroller
     kind: ReplicationController
     result: fail
   # --- require-seccomp / seccomp-profile ---
   - policy: require-seccomp
-    rule: seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: require-seccomp
-    rule: seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: require-seccomp
-    rule: seccomp-profile
+    isValidatingPolicy: true
     resources:
       - badinit-pod
     kind: Pod
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - badinit-deployment
     kind: Deployment
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - badinit-statefulset
     kind: StatefulSet
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - badinit-daemonset
     kind: DaemonSet
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
   - policy: require-seccomp
-    rule: autogen-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - badinit-job
     kind: Job
     result: fail
   - policy: require-seccomp
-    rule: autogen-cronjob-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
   - policy: require-seccomp
-    rule: autogen-cronjob-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
   - policy: require-seccomp
-    rule: autogen-cronjob-seccomp-profile
+    isValidatingPolicy: true
     resources:
       - badinit-cronjob
     kind: CronJob
     result: fail
-  - policy: require-seccomp
-    rule: autogen-seccomp-profile
+  - policy: require-seccomp-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: require-seccomp
-    rule: autogen-seccomp-profile
+  - policy: require-seccomp-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
-  - policy: require-seccomp
-    rule: autogen-seccomp-profile
+  - policy: require-seccomp-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - badinit-replicationcontroller
     kind: ReplicationController
     result: fail
   # --- require-readonly-rootfs / readonly-root-filesystem ---
   - policy: require-readonly-rootfs
-    rule: readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: require-readonly-rootfs
-    rule: readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: require-readonly-rootfs
-    rule: readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - badinit-pod
     kind: Pod
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - badinit-deployment
     kind: Deployment
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - badinit-statefulset
     kind: StatefulSet
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - badinit-daemonset
     kind: DaemonSet
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
   - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - badinit-job
     kind: Job
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-cronjob-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
   - policy: require-readonly-rootfs
-    rule: autogen-cronjob-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
   - policy: require-readonly-rootfs
-    rule: autogen-cronjob-readonly-root-filesystem
+    isValidatingPolicy: true
     resources:
       - badinit-cronjob
     kind: CronJob
     result: fail
-  - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+  - policy: require-readonly-rootfs-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+  - policy: require-readonly-rootfs-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
-  - policy: require-readonly-rootfs
-    rule: autogen-readonly-root-filesystem
+  - policy: require-readonly-rootfs-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - badinit-replicationcontroller
     kind: ReplicationController
     result: fail
   # --- disallow-host-namespaces / host-namespaces ---
   - policy: disallow-host-namespaces
-    rule: host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: disallow-host-namespaces
-    rule: host-namespaces
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
   - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
   - policy: disallow-host-namespaces
-    rule: autogen-cronjob-host-namespaces
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
   - policy: disallow-host-namespaces
-    rule: autogen-cronjob-host-namespaces
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
-  - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+  - policy: disallow-host-namespaces-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: disallow-host-namespaces
-    rule: autogen-host-namespaces
+  - policy: disallow-host-namespaces-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
   # --- restrict-hostpath / hostpath ---
   - policy: restrict-hostpath
-    rule: hostpath
+    isValidatingPolicy: true
     resources:
       - bad-pod
     kind: Pod
     result: fail
   - policy: restrict-hostpath
-    rule: hostpath
+    isValidatingPolicy: true
     resources:
       - good-pod
     kind: Pod
     result: pass
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - bad-deployment
     kind: Deployment
     result: fail
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - good-deployment
     kind: Deployment
     result: pass
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - bad-statefulset
     kind: StatefulSet
     result: fail
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - good-statefulset
     kind: StatefulSet
     result: pass
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - bad-daemonset
     kind: DaemonSet
     result: fail
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - good-daemonset
     kind: DaemonSet
     result: pass
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - bad-job
     kind: Job
     result: fail
   - policy: restrict-hostpath
-    rule: autogen-hostpath
+    isValidatingPolicy: true
     resources:
       - good-job
     kind: Job
     result: pass
   - policy: restrict-hostpath
-    rule: autogen-cronjob-hostpath
+    isValidatingPolicy: true
     resources:
       - bad-cronjob
     kind: CronJob
     result: fail
   - policy: restrict-hostpath
-    rule: autogen-cronjob-hostpath
+    isValidatingPolicy: true
     resources:
       - good-cronjob
     kind: CronJob
     result: pass
-  - policy: restrict-hostpath
-    rule: autogen-hostpath
+  - policy: restrict-hostpath-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - bad-replicationcontroller
     kind: ReplicationController
     result: fail
-  - policy: restrict-hostpath
-    rule: autogen-hostpath
+  - policy: restrict-hostpath-replicationcontrollers
+    isValidatingPolicy: true
     resources:
       - good-replicationcontroller
     kind: ReplicationController
     result: pass
+
+  # --- template namespace spoofing: spec.template.metadata.namespace: kube-system ---
+  # The platform-namespace exclusion reads the controller's own namespace, so
+  # each spoof-* fixture is denied wherever its bad-* original is.
+  - policy: disallow-privileged
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: disallow-privileged
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: drop-all-capabilities-require-drop-all
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: drop-all-capabilities-restrict-added
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail
+  - policy: require-seccomp
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: require-seccomp
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail
+  - policy: require-readonly-rootfs
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: require-readonly-rootfs
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail
+  - policy: disallow-host-namespaces
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: disallow-host-namespaces
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail
+  - policy: restrict-hostpath
+    isValidatingPolicy: true
+    resources:
+      - spoof-deployment
+    kind: Deployment
+    result: fail
+  - policy: restrict-hostpath
+    isValidatingPolicy: true
+    resources:
+      - spoof-cronjob
+    kind: CronJob
+    result: fail

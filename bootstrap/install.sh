@@ -30,7 +30,7 @@ source "${ROOT_DIR}/bootstrap/lib/os.sh"
 
 # Version pins (overridable via env vars for version matrix testing)
 K3S_VERSION="${RATHSTED_K3S_VERSION:-v1.35.9+k3s1}"
-KYVERNO_VERSION="${RATHSTED_KYVERNO_VERSION:-v1.19.1}"
+KYVERNO_VERSION="${RATHSTED_KYVERNO_VERSION:-v1.20.0}"
 FLUX_VERSION="${RATHSTED_FLUX_VERSION:-2.9.6}"
 COSIGN_VERSION="${RATHSTED_COSIGN_VERSION:-v3.1.3}"
 SYFT_VERSION="${RATHSTED_SYFT_VERSION:-v1.54.0}"
@@ -60,9 +60,9 @@ metadata:
 data:
   contract_version: "${contract_version}"
   foundations_version: "${foundations_version}"
-  foundations_series: "2.x"
+  foundations_series: "3.x"
   install_mode: "${install_mode}"
-  decks_v0_supported: "true"
+  decks_v0_supported: "false"
   policy_exception_support: "true"
   topology_mode: "single-node"
   topology_support_level: "baseline"
@@ -306,7 +306,7 @@ need_kyverno_install="false"
 if ! kubectl get ns kyverno >/dev/null 2>&1; then
   need_kyverno_install="true"
 fi
-if ! kubectl get crd clusterpolicies.kyverno.io >/dev/null 2>&1; then
+if ! kubectl get crd validatingpolicies.policies.kyverno.io >/dev/null 2>&1; then
   need_kyverno_install="true"
 fi
 
@@ -352,8 +352,9 @@ else
 fi
 
 # Wait for Kyverno CRDs to be established before applying policies
-kubectl wait --for=condition=Established crd/clusterpolicies.kyverno.io --timeout=120s >/dev/null 2>&1 || true
-kubectl wait --for=condition=Established crd/policies.kyverno.io --timeout=120s >/dev/null 2>&1 || true
+for crd in validatingpolicies mutatingpolicies generatingpolicies imagevalidatingpolicies policyexceptions; do
+  kubectl wait --for=condition=Established "crd/${crd}.policies.kyverno.io" --timeout=120s >/dev/null 2>&1 || true
+done
 kubectl wait --for=condition=available deployment/kyverno-admission-controller -n kyverno --timeout=120s >/dev/null 2>&1 || true
 kubectl wait --for=condition=available deployment/kyverno-background-controller -n kyverno --timeout=120s >/dev/null 2>&1 || true
 kubectl wait --for=condition=available deployment/kyverno-cleanup-controller -n kyverno --timeout=120s >/dev/null 2>&1 || true
@@ -375,7 +376,7 @@ fi
 apply_policies_with_retry "${POLICY_DIR}" || { fail "Baseline policies are not in place; refusing to continue"; exit 1; }
 
 # Overlay rendered policies from config/rendered/ if `make configure` has been run.
-# These rendered files replace the two ClusterPolicies (restrict-registries,
+# These rendered files replace the two policies (restrict-registries,
 # require-signed-images) with customer-specific versions; the baseline presence
 # check above still guards the full policy set.
 RENDERED_POLICIES="${ROOT_DIR}/config/rendered"
@@ -414,12 +415,17 @@ tmpdir=$(mktemp -d)
 CLEANUP_DIRS+=("${tmpdir}")
 
 SECRET_REF=""
+if [[ -n "${RATHSTED_GIT_KNOWN_HOSTS:-}" && -z "${RATHSTED_GIT_SSH_KEY:-}" ]]; then
+  echo "[rathsted] WARNING: RATHSTED_GIT_KNOWN_HOSTS is set but RATHSTED_GIT_SSH_KEY is not; the host key is only used with an SSH key and is ignored here." >&2
+fi
 if [[ -n "${RATHSTED_GIT_SSH_KEY:-}" ]]; then
   info "Configuring Flux GitRepository auth (SSH key)"
   # Pinned GitHub host keys — avoids MITM risk from runtime key fetching.
   # Source: https://github.blog/changelog/2023-03-23-we-updated-our-rsa-ssh-host-key/
-  KNOWN_HOSTS="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg="
+  # RATHSTED_GIT_KNOWN_HOSTS replaces them for a self-hosted Git server
+  # (known_hosts format: "host key-type key"); host-key checking stays on.
+  KNOWN_HOSTS="${RATHSTED_GIT_KNOWN_HOSTS:-github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=}"
   cred_tmpdir="$(mktemp -d)"
   chmod 700 "${cred_tmpdir}"
   CLEANUP_DIRS+=("${cred_tmpdir}")

@@ -5,26 +5,28 @@
 # Kept in one place so scripts/test-bootstrap-guards.sh can exercise the
 # logic against a fake kubectl, without a cluster.
 #
-# expected_policy_names      — print one ClusterPolicy name per line (pure file read)
+# expected_policy_names      — print one policy name per line (pure file read)
 # policies_present           — return 0 iff every expected name is in the cluster
 # apply_policies_with_retry [dir] — apply with retry on any failure, then verify
 # wait_for_policies_present  — retries policies_present to tolerate a transient listing lag
 
-# Print the metadata.name of every ClusterPolicy listed under resources: in
-# ${ROOT_DIR}/policies/kustomization.yaml.
+# Print the metadata.name of every policy (every YAML document) in the files
+# listed under resources: in ${ROOT_DIR}/policies/kustomization.yaml. A file
+# can hold more than one policy (a Pod policy and its ReplicationController
+# twin, for example).
 # Pure file reading — no kubectl, no kustomize. Works with both macOS (BSD) and GNU awk.
 expected_policy_names() {
   local kust="${ROOT_DIR}/policies/kustomization.yaml"
   local fname
   while IFS= read -r fname; do
-    awk '/^metadata:/{m=1;next} m&&/^  name:/{print $2; exit}' "${ROOT_DIR}/policies/${fname}"
+    awk '/^---/{m=0;next} /^metadata:/{m=1;next} m&&/^  name:/{print $2; m=0}' "${ROOT_DIR}/policies/${fname}"
   done < <(awk '/^resources:/{r=1;next} r&&/^  - /{print $2}' "$kust")
 }
 
 # Return 0 iff every name from expected_policy_names exists in the cluster.
 # Returns non-zero on an empty cluster or when any expected policy is missing.
 # kubectl exits 0 with no stdout (and "No resources found" on stderr) when there
-# are no ClusterPolicies — that counts as absent.
+# are no policies — that counts as absent.
 # Prints missing names to stderr so they appear in evidence logs.
 policies_present() {
   local expected cluster name
@@ -36,9 +38,10 @@ policies_present() {
     return 1
   fi
 
-  # kubectl get cpol -o name prints "clusterpolicy.kyverno.io/NAME" per line,
-  # or nothing to stdout when no resources exist (exits 0, message goes to stderr).
-  cluster="$(kubectl get cpol -o name 2>/dev/null | sed 's|clusterpolicy.kyverno.io/||' | sort)"
+  # kubectl get vpol,mpol,gpol,ivpol -o name prints "<kind>.policies.kyverno.io/NAME"
+  # per line, or nothing to stdout when no resources exist (exits 0, message
+  # goes to stderr).
+  cluster="$(kubectl get vpol,mpol,gpol,ivpol -o name 2>/dev/null | sed 's|^[a-z]*\.policies\.kyverno\.io/||' | sort)"
 
   while IFS= read -r name; do
     if ! printf '%s\n' "$cluster" | grep -qxF "$name"; then
@@ -65,7 +68,7 @@ policies_present() {
 # $1 (optional): the kustomization directory to apply; default
 # ${ROOT_DIR}/policies. The installers pass a render from
 # render_operator_control_policies (lib/jurisdiction.sh) when
-# RATHSTED_OPERATOR_CONTROL is set; it holds the same ClusterPolicies.
+# RATHSTED_OPERATOR_CONTROL is set; it holds the same policies.
 #
 # Configurable via env:
 #   RATHSTED_POLICY_APPLY_ATTEMPTS   (default 10)

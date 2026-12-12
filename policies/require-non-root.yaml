@@ -1,49 +1,87 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Matches Pod only; spec.autogen.podControllers makes Kyverno evaluate the same
+# checks on the pod template of DaemonSets, Deployments, Jobs, StatefulSets and
+# CronJobs (object.spec is rewritten to the template). Autogen does not cover
+# ReplicationController, so a second policy, require-non-root-replicationcontrollers,
+# checks its template explicitly. ReplicaSet is in Kyverno's resourceFilters.
+# A PolicyException that should cover a controller names the policy (not a rule)
+# and matches the controller's kind in its matchConditions.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-non-root
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: run-as-non-root
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      validate:
-        message: "Containers must run as non-root. Pod-level runAsNonRoot must be true and no container may set runAsNonRoot: false or runAsUser: 0."
-        pattern:
-          spec:
-            securityContext:
-              runAsNonRoot: true
-            containers:
-              - securityContext:
-                  allowPrivilegeEscalation: "false"
-                  capabilities:
-                    drop:
-                      - "ALL"
-                  =(runAsNonRoot): "!false"
-                  =(runAsUser): "!0"
-            =(initContainers):
-              - securityContext:
-                  allowPrivilegeEscalation: "false"
-                  capabilities:
-                    drop:
-                      - "ALL"
-                  =(runAsNonRoot): "!false"
-                  =(runAsUser): "!0"
-            =(ephemeralContainers):
-              - securityContext:
-                  allowPrivilegeEscalation: "false"
-                  capabilities:
-                    drop:
-                      - "ALL"
-                  =(runAsNonRoot): "!false"
-                  =(runAsUser): "!0"
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: spec
+      expression: object.spec
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Containers must run as non-root. Pod-level runAsNonRoot must be true and no container may set runAsNonRoot: false or runAsUser: 0."
+      expression: >-
+        variables.spec.?securityContext.?runAsNonRoot.orValue(false) == true
+        && variables.containers.all(c,
+          c.?securityContext.?allowPrivilegeEscalation.orValue(true) == false
+          && c.?securityContext.?capabilities.?drop.hasValue()
+          && c.securityContext.capabilities.drop.all(d, d == 'ALL')
+          && c.?securityContext.?runAsNonRoot.orValue(true) != false
+          && c.?securityContext.?runAsUser.orValue(1) != 0)
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-non-root-replicationcontrollers
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [replicationcontrollers]
+  variables:
+    - name: spec
+      expression: object.spec.template.spec
+    - name: containers
+      expression: >-
+        object.spec.template.spec.containers + object.spec.template.spec.?initContainers.orValue([])
+        + object.spec.template.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "Containers must run as non-root. Pod-level runAsNonRoot must be true and no container may set runAsNonRoot: false or runAsUser: 0."
+      expression: >-
+        variables.spec.?securityContext.?runAsNonRoot.orValue(false) == true
+        && variables.containers.all(c,
+          c.?securityContext.?allowPrivilegeEscalation.orValue(true) == false
+          && c.?securityContext.?capabilities.?drop.hasValue()
+          && c.securityContext.capabilities.drop.all(d, d == 'ALL')
+          && c.?securityContext.?runAsNonRoot.orValue(true) != false
+          && c.?securityContext.?runAsUser.orValue(1) != 0)

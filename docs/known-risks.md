@@ -87,7 +87,7 @@ NetworkPolicies editable by anyone with write access to NetworkPolicy resources.
 
 **Mitigations:**
 - `--exceptionNamespace=kyverno` restricts exception creation to cluster-admin
-  (no delegated Role grants `create` on `policyexceptions.kyverno.io`).
+  (no delegated Role grants `create` on `policyexceptions.policies.kyverno.io`).
 - Generated default-deny NetworkPolicies use `synchronize: true`, so drift is
   reconciled on the next Kyverno background scan (leaving only a short window).
 - The only shipped exception (`profiles/app-runtime/policy-exception.yaml`) is
@@ -101,11 +101,11 @@ NetworkPolicies editable by anyone with write access to NetworkPolicy resources.
 - The `default` namespace has no generated default-deny NetworkPolicy.
 
 **Planned hardening:**
-- Set `--protectManagedResources=true` — validate against Kyverno v1.19.1 on a
+- Set `--protectManagedResources=true` — validate against Kyverno v1.20.0 on a
   live cluster first; an invalid flag crashloops the controller, and with
   `--forceFailurePolicyIgnore=false` that fails admission *closed* cluster-wide.
 - Add a policy denying pods in the `default` namespace.
-- RBAC: never grant `create/update` on `policyexceptions.kyverno.io` in any
+- RBAC: never grant `create/update` on `policyexceptions.policies.kyverno.io` in any
   delegated Role; keep it cluster-admin-only.
 
 **Re-evaluate:** Before any multi-tenant / delegated-namespace-admin deployment.
@@ -116,9 +116,12 @@ NetworkPolicies editable by anyone with write access to NetworkPolicy resources.
 
 **Current state:** Foundations 2.x pins Kyverno v1.19.1. The Kyverno project patches only
 its latest minor release, and v1.20 was released in November 2026, so v1.19 gets no
-further community fixes, security fixes included.
+further community fixes, security fixes included. **Foundations 3.0 pins Kyverno v1.20.0
+and resolves this for 3.0 installs; it stays open for anyone still on 2.x.**
+Foundations 2.x is frozen at 2.2.3: no further 2.x releases unless something blocks the
+upgrade to 3.0.
 
-**Why 2.x does not move:** Kyverno v1.20 no longer runs `kyverno.io` `ClusterPolicy`
+**Why 2.x does not move:** Kyverno v1.20 no longer enforces `kyverno.io` `ClusterPolicy`
 resources, the format every Foundations 2.x policy and exception uses. Moving needs the
 policies rewritten in Kyverno's `policies.kyverno.io` types, which changes policy names
 and the exception format. That is a breaking change and ships as Foundations 3.0.
@@ -132,8 +135,8 @@ in a v1.19 release. Kyverno is the admission controller that enforces every poli
 - Watch the Kyverno security advisories; if one affects v1.19, treat the 3.0 upgrade as
   urgent.
 
-**Re-evaluate:** Resolved by upgrading to Foundations 3.0. No further 2.x minor releases
-are planned.
+**Re-evaluate:** Resolved by upgrading to Foundations 3.0 (see `docs/upgrade-guide.md`). No
+further 2.x minor releases are planned.
 
 ## 7. Our Own Signed Image Was Denied Under Enforce (2.0.0 to 2.2.2)
 
@@ -148,8 +151,38 @@ An admission test on kind with Kyverno, run in the maintainers' CI, admits a sig
 denies an unsigned one. The owner re-signs the existing `foundations-demo` tags in the legacy
 format; until that is done, the published tags stay denied.
 
-**Re-evaluate:** Drop the second signature once 2.x is retired; the 3.0 CEL policy reads
-the bundle format.
+**In 3.0:** this no longer applies. The 3.0 `ImageValidatingPolicy` reads the bundle
+format: a bundle-only signed image from `ghcr.io` was admitted on Kyverno 1.20.0 when
+checked by hand. The admission test in CI runs this policy, but there the image is
+admitted through its legacy signature, because Kyverno 1.20 finds no bundle in the test's
+plain-HTTP registry; CI therefore does not prove bundle-only admission. The legacy
+signature stays relevant for 2.x users.
+
+**Re-evaluate:** Drop the second signature once 2.x is retired.
+
+---
+
+## 8. A Namespace Can Be Created Without Default-Deny (GeneratingPolicy Fails Open)
+
+**Risk:** The default-deny NetworkPolicy is created by the `baseline-networkpolicy`
+`GeneratingPolicy`. Kyverno registers that policy's webhook with `failurePolicy: Ignore`,
+and the `GeneratingPolicy` type has no field to change it. If the Kyverno admission
+controller is unreachable while a Namespace is created, the Namespace is admitted without
+its default-deny, and Kyverno does not generate it later for that existing Namespace.
+(The Foundations 2.x `ClusterPolicy` refused the Namespace in that case.) Every other
+Foundations policy webhook fails closed.
+
+**Mitigations:**
+- `bootstrap/verify.sh` warns by name about every namespace, outside the platform
+  namespaces and `default`, that has no `default-deny` NetworkPolicy.
+- Re-labelling the Namespace makes Kyverno generate the policy, or create it from
+  `policies/baseline-networkpolicy.yaml`.
+- The pod-level policies still apply in such a namespace; only the network isolation is missing.
+
+**Residual risk:** The window lasts from namespace creation until someone runs `verify.sh`
+or notices. It needs Kyverno to be down at the moment of creation.
+
+**Re-evaluate:** If Kyverno adds a failure-policy field to `GeneratingPolicy`.
 
 ---
 
@@ -162,5 +195,6 @@ the bundle format.
 | 3 | Cosign key in repo | Low | Accepted | Encrypted, excluded from public, rotation documented |
 | 4 | Signed-image test uses tag, not digest | Low | Accepted | Cosign signature binds to digest; tag-shift without matching signature still rejected at admission |
 | 5 | PolicyExceptions scoped to `kyverno` namespace | Low (single-operator); High if namespace-admin delegated | Mitigated (exception namespace locked to `kyverno`) | `--exceptionNamespace=kyverno` prevents tenant self-exemption; `--protectManagedResources=false` and default namespace gap remain |
-| 6 | Kyverno v1.19 past upstream patch support | Medium | Accepted for 2.x; fixed in 3.0 | Pinned images; watch advisories; upgrade to 3.0 |
-| 7 | Own signed image denied under Enforce (2.0.0 to 2.2.2) | High | Fixed (dual signing); existing tags need re-signing | Bundle and legacy signatures; admission test on kind with Kyverno |
+| 6 | Kyverno v1.19 past upstream patch support | Medium | Accepted for 2.x; resolved in 3.0 (Kyverno v1.20.0) | Pinned images; watch advisories; upgrade to 3.0 |
+| 7 | Own signed image denied under Enforce (2.0.0 to 2.2.2) | High | Fixed in 2.2.3 (dual signing; existing tags need re-signing); not present in 3.0 | Bundle and legacy signatures; admission test on kind with Kyverno |
+| 8 | GeneratingPolicy fails open: a namespace can lack default-deny | Medium | Accepted (not configurable in Kyverno 1.20); detected by `verify.sh` | `verify.sh` warns by name; re-label to regenerate |

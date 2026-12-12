@@ -29,6 +29,10 @@ rules:
     resources:
       - group: "kyverno.io"
         resources: ["clusterpolicies", "policies", "policyreports", "clusterpolicyreports"]
+      - group: "policies.kyverno.io"
+        resources: ["validatingpolicies", "mutatingpolicies", "generatingpolicies", "imagevalidatingpolicies", "deletingpolicies",
+                    "namespacedvalidatingpolicies", "namespacedmutatingpolicies", "namespacedgeneratingpolicies",
+                    "namespacedimagevalidatingpolicies", "namespaceddeletingpolicies", "policyexceptions"]
       - group: "admissionregistration.k8s.io"
         resources: ["validatingwebhookconfigurations", "mutatingwebhookconfigurations"]
 

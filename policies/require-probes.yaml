@@ -1,77 +1,73 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Autogen covers the long-running controllers only (Deployment, DaemonSet,
+# StatefulSet). Job and CronJob are omitted deliberately: their pod templates
+# are run-to-completion, and the long-running condition below explains why
+# probes cannot apply to them. No ReplicationController policy: the legacy
+# policy did not cover ReplicationController either.
+#
+# long-running: probes are a promise about a service that is supposed to stay
+# up. A run-to-completion pod (a migration, a backup, a CronJob tick) has no
+# such promise to make: readiness gates traffic that will never be routed to
+# it, and a Job that exits 0 is finished, not unhealthy. Requiring both of a
+# Job is unsatisfiable, so every batch workload was forced to carry a
+# PolicyException. An exception disables the whole policy for that workload,
+# so the exemption belongs here where it is bounded and reviewable.
+#
+# restartPolicy is the discriminator rather than an ownerReference because
+# Kubernetes enforces it: a Deployment, StatefulSet or DaemonSet pod template
+# MUST be Always, and a Job's must be Never or OnFailure. An ownerReference is
+# author-supplied and can simply be claimed; this cannot. A bare pod that
+# declares itself run-to-completion is one. The field defaults to Always when
+# unset, so an omitted value is still covered. A pod that is not long-running
+# is skipped (not evaluated), as the legacy precondition skipped it.
+#
+# Only `containers` are checked: Kubernetes rejects probes on plain init
+# containers and on ephemeral containers (sidecars may have them but need not).
+# Every container must use the same probe handler (httpGet with a path,
+# tcpSocket, or exec with a command) for both probes, as the legacy anyPattern
+# required.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-probes
-  annotations:
-    # Autogen covers the long-running controllers only. Job and CronJob are
-    # omitted deliberately: their pod templates are run-to-completion, and the
-    # rule below explains why probes cannot apply to them.
-    pod-policies.kyverno.io/autogen-controllers: Deployment,DaemonSet,StatefulSet
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: liveness-readiness
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      preconditions:
-        all:
-          # Probes are a promise about a service that is supposed to stay up.
-          # A run-to-completion pod — a migration, a backup, a CronJob tick —
-          # has no such promise to make: readiness gates traffic that will never
-          # be routed to it, and a Job that exits 0 is finished, not unhealthy.
-          # Requiring both of a Job is unsatisfiable, so every batch workload was
-          # forced to carry a PolicyException; two of ours already did. An
-          # exception disables the whole policy for that workload, including the
-          # parts that should still apply, so the exemption belongs here where it
-          # is bounded and reviewable.
-          #
-          # restartPolicy is the discriminator rather than an ownerReference
-          # because Kubernetes enforces it: a Deployment, StatefulSet or DaemonSet
-          # pod template MUST be Always, and a Job's must be Never or OnFailure.
-          # An ownerReference is author-supplied and can simply be claimed; this
-          # cannot. A bare pod that declares itself run-to-completion is one.
-          # The field defaults to Always when unset, so an omitted value is
-          # still covered.
-          - key: "{{ request.object.spec.restartPolicy || 'Always' }}"
-            operator: Equals
-            value: Always
-      validate:
-        # Only `containers` are checked: Kubernetes rejects probes on plain init
-        # containers and on ephemeral containers (sidecars may have them but need not).
-        message: "livenessProbe and readinessProbe are required"
-        anyPattern:
-          - spec:
-              containers:
-                - livenessProbe:
-                    httpGet:
-                      path: "?*"
-                      port: "*"
-                  readinessProbe:
-                    httpGet:
-                      path: "?*"
-                      port: "*"
-          - spec:
-              containers:
-                - livenessProbe:
-                    tcpSocket:
-                      port: "*"
-                  readinessProbe:
-                    tcpSocket:
-                      port: "*"
-          - spec:
-              containers:
-                - livenessProbe:
-                    exec:
-                      command: "?*"
-                  readinessProbe:
-                    exec:
-                      command: "?*"
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, statefulsets]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchConditions:
+    - name: long-running
+      expression: "object.spec.?restartPolicy.orValue('Always') == 'Always'"
+  variables:
+    - name: spec
+      expression: object.spec
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "livenessProbe and readinessProbe are required"
+      expression: >-
+        variables.spec.containers.all(c,
+          [c.?livenessProbe.orValue({}), c.?readinessProbe.orValue({})].all(p,
+            string(p.?httpGet.?path.orValue('')) != '' && p.?httpGet.?port.hasValue()))
+        || variables.spec.containers.all(c,
+          [c.?livenessProbe.orValue({}), c.?readinessProbe.orValue({})].all(p,
+            p.?tcpSocket.?port.hasValue()))
+        || variables.spec.containers.all(c,
+          [c.?livenessProbe.orValue({}), c.?readinessProbe.orValue({})].all(p,
+            p.?exec.?command.hasValue() && p.exec.command.all(x, string(x) != '')))

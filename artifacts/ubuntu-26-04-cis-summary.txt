@@ -1,13 +1,13 @@
 ┌─────────────────────────────────────────────────────────────┐
 │  Rathsted Foundations — Validation Evidence                 │
 │  Version: untagged · Target: ubuntu:26.04-cis               │
-│  Date: 2026-12-10 · Source: github.com/rathsted             │
+│  Date: 2026-12-12 · Source: bundle under test               │
 └─────────────────────────────────────────────────────────────┘
 
   Component Versions
   ─────────────────────────────────────────────────────────────
   k3s            v1.35.9+k3s1
-  Kyverno        v1.19.1
+  Kyverno        v1.20.0
   Flux           2.9.6
   Cosign         v3.1.3
   Syft           v1.54.0
@@ -16,7 +16,7 @@
   ╭─ 1/13 Environment ───────────────────────────────── PASS ─╮
   │  Foundations version: untagged
   │  Hostname:           rathsted-compat-ubuntu-26-04-cis
-  │  Date:               2026-12-10T22:58:27Z
+  │  Date:               2026-12-12T04:54:56Z
   │  Verify mode:        self-hosted
   │  OS:                 Ubuntu 26.04.1 LTS
   │  Kernel:             7.2.12-orbstack-00394-gbecdd6130068
@@ -29,9 +29,9 @@
   │  ✓  cluster-info ok
   │  Cluster nodes:      1
   │  ✓  cluster nodes accessible
-  │  Contract series:    2.x
+  │  Contract series:    3.x
   │  Contract install:   self-hosted
-  │  Decks v0 support:   true
+  │  Decks v0 support:   false
   │  Topology:           single-node (supported nodes 1-1)
   │  Topology support:   baseline
   │  ✓  Foundations contract marker present
@@ -39,7 +39,7 @@
   ╰───────────────────────────────────────────────────────────╯
 
   ╭─ 3/13 Hardening ─────────────────────────────────── PASS ─╮
-  │  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (8.3M, 6198 entries)
+  │  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (10M, 5977 entries)
   │  ✓  API server audit logging active
   │  ✓  Audit policy file present
   │  ✓  Secrets encryption at rest enabled (encryption config present)
@@ -66,13 +66,13 @@
   │  ✓  GitOps sync present
   │  ✓  Flux kustomizations listed
   │  ✓  Flux Git sources listed
-  │  ✓  flux-system/rathsted-sync Ready, applied main@sha1:bb56a0ff0c7416d99545ef3cd10b2f7677d24771 (the current GitRepository/rathsted-foundations revision)
+  │  ✓  flux-system/rathsted-sync Ready, applied main@sha1:c49985786c557e49d0f7c9cd9233c7752b7fbe84 (the current GitRepository/rathsted-foundations revision)
   ╰───────────────────────────────────────────────────────────╯
 
   ╭─ 8/13 Demo App ──────────────────────────────────── PASS ─╮
   │  ✓  Demo app objects present
   │  ✓  Demo app Ready
-  │  ✓  flux-system/rathsted-apps Ready, applied main@sha1:bb56a0ff0c7416d99545ef3cd10b2f7677d24771 (the current GitRepository/rathsted-foundations revision)
+  │  ✓  flux-system/rathsted-apps Ready, applied main@sha1:c49985786c557e49d0f7c9cd9233c7752b7fbe84 (the current GitRepository/rathsted-foundations revision)
   │  ✓  Signature policy installed
   ╰───────────────────────────────────────────────────────────╯
 
@@ -182,10 +182,11 @@
   │    flux-system          allow-scraping
   │    flux-system          allow-webhooks
   │  ✓  NetworkPolicy snapshot recorded
+  │  ✓  every non-platform namespace has the default-deny NetworkPolicy
   ╰───────────────────────────────────────────────────────────╯
 
   ═════════════════════════════════════════════════════════════
-  Result:  40 passed · 4 warning(s) · 0 failed
+  Result:  41 passed · 4 warning(s) · 0 failed
   ═════════════════════════════════════════════════════════════
 
-  Generated: 2026-12-10T22:54:08Z
+  Generated: 2026-12-12T04:50:00Z

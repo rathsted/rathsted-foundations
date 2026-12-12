@@ -1,0 +1,34 @@
+# kubectl debug adds an ephemeral container through the pods/ephemeralcontainers
+# subresource; the API server accepts ephemeralContainers no other way (not on
+# Pod create, not on a plain Pod update). The Pod policies match `pods`, which
+# does not cover the subresource, and adding a pods/ephemeralcontainers rule to
+# them would turn their autogen off. So this policy matches only the
+# subresource and denies any ephemeral container outside the platform
+# namespaces. Kubernetes forbids resources on ephemeral containers, so the
+# legacy require-resources denied every debug container if Kyverno's webhook
+# sent it the subresource (documented, not confirmed); this policy is equal or
+# stricter. A PolicyException naming this policy allows debugging a workload.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-ephemeral-containers
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [UPDATE]
+        resources: [pods/ephemeralcontainers]
+  validations:
+    - message: "Ephemeral (kubectl debug) containers are denied outside the platform namespaces (kube-system, flux-system, kyverno); a PolicyException naming restrict-ephemeral-containers can allow them for a workload."
+      expression: "object.spec.?ephemeralContainers.orValue([]).size() == 0"

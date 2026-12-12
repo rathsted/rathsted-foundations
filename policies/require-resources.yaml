@@ -1,47 +1,83 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Matches Pod only; spec.autogen.podControllers makes Kyverno evaluate the same
+# checks on the pod template of DaemonSets, Deployments, Jobs, StatefulSets and
+# CronJobs (object.spec is rewritten to the template). Autogen does not cover
+# ReplicationController, so a second policy, require-resources-replicationcontrollers,
+# checks its template explicitly. ReplicaSet is in Kyverno's resourceFilters.
+# A PolicyException that should cover a controller names the policy (not a rule)
+# and matches the controller's kind in its matchConditions.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-resources
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: require-requests-limits
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      exclude:
-        resources:
-          namespaces:
-            - kube-system
-            - flux-system
-            - kyverno
-      validate:
-        message: "CPU and memory requests/limits are required"
-        pattern:
-          spec:
-            containers:
-              - resources:
-                  requests:
-                    cpu: "?*"
-                    memory: "?*"
-                  limits:
-                    cpu: "?*"
-                    memory: "?*"
-            =(initContainers):
-              - resources:
-                  requests:
-                    cpu: "?*"
-                    memory: "?*"
-                  limits:
-                    cpu: "?*"
-                    memory: "?*"
-            =(ephemeralContainers):
-              - resources:
-                  requests:
-                    cpu: "?*"
-                    memory: "?*"
-                  limits:
-                    cpu: "?*"
-                    memory: "?*"
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  autogen:
+    podControllers:
+      controllers: [daemonsets, deployments, jobs, statefulsets, cronjobs]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: spec
+      expression: object.spec
+    - name: containers
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "CPU and memory requests/limits are required"
+      expression: >-
+        variables.containers.all(c,
+          string(c.?resources.?requests.?cpu.orValue('')) != ''
+          && string(c.?resources.?requests.?memory.orValue('')) != ''
+          && string(c.?resources.?limits.?cpu.orValue('')) != ''
+          && string(c.?resources.?limits.?memory.orValue('')) != '')
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-resources-replicationcontrollers
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, flux-system, kyverno]
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [replicationcontrollers]
+  variables:
+    - name: spec
+      expression: object.spec.template.spec
+    - name: containers
+      expression: >-
+        object.spec.template.spec.containers + object.spec.template.spec.?initContainers.orValue([])
+        + object.spec.template.spec.?ephemeralContainers.orValue([])
+  validations:
+    - message: "CPU and memory requests/limits are required"
+      expression: >-
+        variables.containers.all(c,
+          string(c.?resources.?requests.?cpu.orValue('')) != ''
+          && string(c.?resources.?requests.?memory.orValue('')) != ''
+          && string(c.?resources.?limits.?cpu.orValue('')) != ''
+          && string(c.?resources.?limits.?memory.orValue('')) != '')

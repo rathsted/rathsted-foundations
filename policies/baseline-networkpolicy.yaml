@@ -1,42 +1,40 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# Generates a default-deny NetworkPolicy (DNS egress only) in every namespace
+# except the platform and default namespaces, and keeps it in sync.
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
 metadata:
   name: baseline-networkpolicy
 spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: default-deny-for-namespace
-      match:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-      exclude:
-        any:
-          - resources:
-              names:
-                - kube-system
-                - kube-public
-                - kube-node-lease
-                - flux-system
-                - kyverno
-                - default
-      generate:
-        kind: NetworkPolicy
-        apiVersion: networking.k8s.io/v1
-        name: default-deny
-        namespace: "{{request.object.metadata.name}}"
-        synchronize: true
-        data:
-          spec:
-            podSelector: {}
-            policyTypes:
-              - Ingress
-              - Egress
-            ingress: []
-            egress:
-              - to:
-                  - namespaceSelector: {}
-                ports:
-                  - protocol: UDP
-                    port: 53
+  evaluation:
+    synchronize:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: not-excluded-namespace
+      expression: "!(object.metadata.name in ['kube-system', 'kube-public', 'kube-node-lease', 'flux-system', 'kyverno', 'default'])"
+  variables:
+    - name: nsName
+      expression: object.metadata.name
+    - name: downstream
+      expression: >-
+        [{
+          "kind": dyn("NetworkPolicy"),
+          "apiVersion": dyn("networking.k8s.io/v1"),
+          "metadata": dyn({"name": "default-deny"}),
+          "spec": dyn({
+            "podSelector": dyn({}),
+            "policyTypes": dyn(["Ingress", "Egress"]),
+            "ingress": dyn([]),
+            "egress": dyn([{
+              "to": dyn([{"namespaceSelector": dyn({})}]),
+              "ports": dyn([{"protocol": "UDP", "port": 53}])
+            }])
+          })
+        }]
+  generate:
+    - expression: generator.Apply(variables.nsName, variables.downstream)

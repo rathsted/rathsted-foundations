@@ -10,13 +10,13 @@ Exits 1 and prints error lines to stderr on any structural failure.
 Checks:
   restrict-registries.yaml
     - parses as valid YAML
-    - is a Kyverno ClusterPolicy
-    - anyPattern contains at least one entry matching <registry>/*
+    - every document is a Kyverno ValidatingPolicy
+    - each validation allows images starting <registry>/
 
   require-signed-images.yaml
     - parses as valid YAML
-    - is a Kyverno ClusterPolicy
-    - imageReferences contains at least one entry matching <registry>/*
+    - is a Kyverno ImageValidatingPolicy
+    - matchImageReferences contains a glob matching <registry>/*
 
   demo-overlay/kustomization.yaml
     - parses as valid YAML
@@ -46,14 +46,21 @@ def ok(msg: str) -> None:
     print(f"ok  {msg}")
 
 
-def parse_yaml(path: Path) -> dict:
+def parse_yaml_all(path: Path) -> list:
     try:
-        doc = yaml.safe_load(path.read_text())
+        docs = [d for d in yaml.safe_load_all(path.read_text()) if d is not None]
     except yaml.YAMLError as e:
         die(f"{path.name} is not valid YAML: {e}")
-    if not isinstance(doc, dict):
-        die(f"{path.name} did not parse to a YAML mapping")
-    return doc
+    if not docs or not all(isinstance(d, dict) for d in docs):
+        die(f"{path.name} did not parse to YAML mappings")
+    return docs
+
+
+def parse_yaml(path: Path) -> dict:
+    docs = parse_yaml_all(path)
+    if len(docs) != 1:
+        die(f"{path.name}: expected one YAML document, found {len(docs)}")
+    return docs[0]
 
 
 def parse_image(image: str):
@@ -83,25 +90,21 @@ def main():
     rr_path = rendered_dir / "restrict-registries.yaml"
     if not rr_path.exists():
         die("restrict-registries.yaml not found")
-    rr = parse_yaml(rr_path)
+    rr_docs = parse_yaml_all(rr_path)
 
-    if rr.get("kind") != "ClusterPolicy":
-        die("restrict-registries.yaml: expected kind: ClusterPolicy")
-    ok("restrict-registries.yaml: valid YAML, kind=ClusterPolicy")
+    if any(d.get("kind") != "ValidatingPolicy" for d in rr_docs):
+        die("restrict-registries.yaml: expected kind: ValidatingPolicy")
+    ok("restrict-registries.yaml: valid YAML, kind=ValidatingPolicy")
 
-    rules = rr.get("spec", {}).get("rules", [])
-    patterns = []
-    for rule in rules:
-        for p in rule.get("validate", {}).get("anyPattern", []):
-            for c in p.get("spec", {}).get("containers", []):
-                patterns.append(c.get("image", ""))
-
-    if not any(p == expected_registry_glob for p in patterns):
-        die(
-            f"restrict-registries.yaml: no anyPattern entry matches '{expected_registry_glob}' "
-            f"(found: {patterns})"
-        )
-    ok(f"restrict-registries.yaml: anyPattern contains '{expected_registry_glob}'")
+    expected_prefix = f".startsWith('{registry}/')"
+    for d in rr_docs:
+        exprs = [v.get("expression", "") for v in d.get("spec", {}).get("validations", [])]
+        if not exprs or not all(expected_prefix in e for e in exprs):
+            die(
+                f"restrict-registries.yaml: {d.get('metadata', {}).get('name')}: a validation does not "
+                f"allow '{registry}/' (want {expected_prefix} in every expression)"
+            )
+    ok(f"restrict-registries.yaml: every validation allows '{registry}/'")
 
     # ── require-signed-images.yaml ────────────────────────────────────────────
     rs_path = rendered_dir / "require-signed-images.yaml"
@@ -109,21 +112,18 @@ def main():
         die("require-signed-images.yaml not found")
     rs = parse_yaml(rs_path)
 
-    if rs.get("kind") != "ClusterPolicy":
-        die("require-signed-images.yaml: expected kind: ClusterPolicy")
-    ok("require-signed-images.yaml: valid YAML, kind=ClusterPolicy")
+    if rs.get("kind") != "ImageValidatingPolicy":
+        die("require-signed-images.yaml: expected kind: ImageValidatingPolicy")
+    ok("require-signed-images.yaml: valid YAML, kind=ImageValidatingPolicy")
 
-    image_refs = []
-    for rule in rs.get("spec", {}).get("rules", []):
-        for vi in rule.get("verifyImages", []):
-            image_refs.extend(vi.get("imageReferences", []))
+    image_refs = [m.get("glob", "") for m in rs.get("spec", {}).get("matchImageReferences", [])]
 
     if not any(ref == expected_registry_glob for ref in image_refs):
         die(
-            f"require-signed-images.yaml: no imageReferences entry matches '{expected_registry_glob}' "
+            f"require-signed-images.yaml: no matchImageReferences glob matches '{expected_registry_glob}' "
             f"(found: {image_refs})"
         )
-    ok(f"require-signed-images.yaml: imageReferences contains '{expected_registry_glob}'")
+    ok(f"require-signed-images.yaml: matchImageReferences contains '{expected_registry_glob}'")
 
     # ── demo-overlay/kustomization.yaml ───────────────────────────────────────
     overlay_path = rendered_dir / "demo-overlay" / "kustomization.yaml"

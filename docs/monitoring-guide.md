@@ -15,7 +15,7 @@ Rathsted Foundations does not include monitoring. This is a deliberate scope dec
 - For tamper-evident audit retention, forward to an append-only external store
 
 ### Policy Monitoring
-- Kyverno generates `PolicyReport` and `ClusterPolicyReport` resources
+- Kyverno generates `PolicyReport` and `ClusterPolicyReport` resources; a report entry is labelled with the policy's name (`vpol.kyverno.io/<name>` and so on), and policy names stay within 63 bytes for that reason
 - Use `kubectl get policyreport -A` to check compliance status
 - Consider a dashboard or alerting rule for policy violations
 

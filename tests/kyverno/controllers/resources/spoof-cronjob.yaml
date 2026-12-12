@@ -1,0 +1,63 @@
+# bad-cronjob with the job template's pod metadata.namespace: kube-system. Denied like bad-cronjob.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: spoof-cronjob
+  namespace: default
+  labels:
+    app.kubernetes.io/name: spoof-cronjob
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: bad-cronjob
+          namespace: kube-system
+        spec:
+          restartPolicy: Never
+          hostNetwork: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+          containers:
+          - name: app
+            image: ghcr.io/rathsted/nginx:1.29.7-alpine
+            securityContext:
+              privileged: true
+              readOnlyRootFilesystem: false
+              capabilities:
+                add:
+                - SYS_ADMIN
+            volumeMounts:
+            - name: host
+              mountPath: /host
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 100m
+                memory: 128Mi
+            livenessProbe:
+              httpGet:
+                path: /
+                port: 80
+            readinessProbe:
+              httpGet:
+                path: /
+                port: 80
+          volumes:
+          - name: host
+            hostPath:
+              path: /
+          initContainers:
+          - name: init
+            image: ghcr.io/rathsted/nginx:1.29.7-alpine
+            securityContext:
+              privileged: true
+              readOnlyRootFilesystem: false
+              capabilities:
+                add:
+                - SYS_ADMIN
