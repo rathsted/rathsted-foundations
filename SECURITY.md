@@ -14,6 +14,7 @@ If you discover a security vulnerability in Rathsted Foundations, please report 
 
 | Version | Supported |
 |---------|-----------|
-| 2.x     | Yes       |
-| 1.x     | No — upgrade to 2.x ([upgrade guide](docs/upgrade-guide.md#upgrading-from-1x-to-20)) |
+| 3.x     | Yes       |
+| 2.x     | Frozen at 2.2.3: no further releases unless something blocks the upgrade to 3.0 ([upgrade guide](docs/upgrade-guide.md#upgrading-from-2x-to-30)) |
+| 1.x     | No — upgrade to 3.x ([upgrade guide](docs/upgrade-guide.md)) |
 | < 1.0   | No        |

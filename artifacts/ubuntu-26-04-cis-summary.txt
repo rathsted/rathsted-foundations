@@ -1,7 +1,7 @@
 ┌─────────────────────────────────────────────────────────────┐
 │  Rathsted Foundations — Validation Evidence                 │
 │  Version: untagged · Target: ubuntu:26.04-cis               │
-│  Date: 2026-12-12 · Source: bundle under test               │
+│  Date: 2026-12-13 · Source: bundle under test               │
 └─────────────────────────────────────────────────────────────┘
 
   Component Versions
@@ -16,7 +16,7 @@
   ╭─ 1/13 Environment ───────────────────────────────── PASS ─╮
   │  Foundations version: untagged
   │  Hostname:           rathsted-compat-ubuntu-26-04-cis
-  │  Date:               2026-12-12T04:54:56Z
+  │  Date:               2026-12-13T07:32:26Z
   │  Verify mode:        self-hosted
   │  OS:                 Ubuntu 26.04.1 LTS
   │  Kernel:             7.2.12-orbstack-00394-gbecdd6130068
@@ -39,7 +39,7 @@
   ╰───────────────────────────────────────────────────────────╯
 
   ╭─ 3/13 Hardening ─────────────────────────────────── PASS ─╮
-  │  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (10M, 5977 entries)
+  │  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (11M, 6249 entries)
   │  ✓  API server audit logging active
   │  ✓  Audit policy file present
   │  ✓  Secrets encryption at rest enabled (encryption config present)
@@ -66,13 +66,13 @@
   │  ✓  GitOps sync present
   │  ✓  Flux kustomizations listed
   │  ✓  Flux Git sources listed
-  │  ✓  flux-system/rathsted-sync Ready, applied main@sha1:c49985786c557e49d0f7c9cd9233c7752b7fbe84 (the current GitRepository/rathsted-foundations revision)
+  │  ✓  flux-system/rathsted-sync Ready, applied main@sha1:05a5c638ac1c5363cd9de8386df87915c490905b (the current GitRepository/rathsted-foundations revision)
   ╰───────────────────────────────────────────────────────────╯
 
   ╭─ 8/13 Demo App ──────────────────────────────────── PASS ─╮
   │  ✓  Demo app objects present
   │  ✓  Demo app Ready
-  │  ✓  flux-system/rathsted-apps Ready, applied main@sha1:c49985786c557e49d0f7c9cd9233c7752b7fbe84 (the current GitRepository/rathsted-foundations revision)
+  │  ✓  flux-system/rathsted-apps Ready, applied main@sha1:05a5c638ac1c5363cd9de8386df87915c490905b (the current GitRepository/rathsted-foundations revision)
   │  ✓  Signature policy installed
   ╰───────────────────────────────────────────────────────────╯
 
@@ -189,4 +189,4 @@
   Result:  41 passed · 4 warning(s) · 0 failed
   ═════════════════════════════════════════════════════════════
 
-  Generated: 2026-12-12T04:50:00Z
+  Generated: 2026-12-13T07:26:41Z

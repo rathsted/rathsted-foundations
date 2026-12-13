@@ -1,5 +1,5 @@
 # Rathsted Foundations — ubuntu:24.04-cis Compatibility Evidence
-# Date: 2026-12-12T04:57:39Z
+# Date: 2026-12-13T07:28:36Z
 # Source: bundle under test (in-VM Git repo; not github.com)
 #
 
@@ -8,11 +8,11 @@
 #   changed=2026-10-02/2026-12-08/2026-10-02
 # Hardening: cis
 
-[rathsted 21:57:39] Using VM: rathsted-compat-ubuntu-24-04-cis
-[rathsted 21:57:39] Using image: ubuntu:24.04
-[rathsted 21:57:39] Repo: bundled tarball from invoking workspace
-[rathsted 21:57:39] Creating VM (ubuntu:24.04)...
-[rathsted 21:57:54] Installing prerequisites inside VM...
+[rathsted 00:28:36] Using VM: rathsted-compat-ubuntu-24-04-cis
+[rathsted 00:28:36] Using image: ubuntu:24.04
+[rathsted 00:28:36] Repo: bundled tarball from invoking workspace
+[rathsted 00:28:36] Creating VM (ubuntu:24.04)...
+[rathsted 00:28:48] Installing prerequisites inside VM...
 Hit:1 http://ports.ubuntu.com/ubuntu-ports noble InRelease
 Hit:2 http://ports.ubuntu.com/ubuntu-ports noble-updates InRelease
 Hit:3 http://ports.ubuntu.com/ubuntu-ports noble-security InRelease
@@ -33,7 +33,7 @@ Suggested packages:
 The following NEW packages will be installed:
   git git-man libcurl3t64-gnutls liberror-perl libgdbm-compat4t64 libgdbm6t64
   libperl5.38t64 make patch perl perl-modules-5.38
-0 upgraded, 11 newly installed, 0 to remove and 4 not upgraded.
+0 upgraded, 11 newly installed, 0 to remove and 3 not upgraded.
 Need to get 13.7 MB of archives.
 After this operation, 78.6 MB of additional disk space will be used.
 Get:1 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 perl-modules-5.38 all 5.38.2-3.2ubuntu0.7 [3,110 kB]
@@ -48,7 +48,7 @@ Get:9 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 git arm64 1:
 Get:10 http://ports.ubuntu.com/ubuntu-ports noble/main arm64 make arm64 4.3-4.1build2 [178 kB]
 Get:11 http://ports.ubuntu.com/ubuntu-ports noble-security/main arm64 patch arm64 2.7.6-7ubuntu0.24.04.1 [101 kB]
 dpkg-preconfigure: unable to re-open stdin: No such file or directory
-Fetched 13.7 MB in 2s (6,197 kB/s)
+Fetched 13.7 MB in 3s (4,990 kB/s)
 Selecting previously unselected package perl-modules-5.38.
 (Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 16348 files and directories currently installed.)
 Preparing to unpack …/00-perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb…
@@ -95,9 +95,9 @@ Setting up perl (5.38.2-3.2ubuntu0.7)…
 Setting up liberror-perl (0.17029-2)…
 Setting up git (1:2.43.0-1ubuntu7.5)…
 Processing triggers for libc-bin (2.39-0ubuntu8.13)…
-[rathsted 21:58:03] Copying local repo into VM rathsted-compat-ubuntu-24-04-cis (/srv/rathsted-foundations)...
-[rathsted 21:58:14] GitOps source: bundle tree 8161ade20a5913d93ba2b06e3cac070fae2035c2 (in-VM bare repo over ssh)
-[rathsted 21:58:14] Running E2E inside VM rathsted-compat-ubuntu-24-04-cis...
+[rathsted 00:28:59] Copying local repo into VM rathsted-compat-ubuntu-24-04-cis (/srv/rathsted-foundations)...
+[rathsted 00:29:11] GitOps source: bundle tree 16cc8cf841ef4edca616cd73f29d66a07e540d0b (in-VM bare repo over ssh)
+[rathsted 00:29:11] Running E2E inside VM rathsted-compat-ubuntu-24-04-cis...
 vm.overcommit_memory = 0
 vm.panic_on_oom = 0
 kernel.panic = 0
@@ -329,48 +329,48 @@ kustomization.kustomize.toolkit.fluxcd.io/rathsted-apps created
 == Environment ==
   Foundations version: untagged
   Hostname:           rathsted-compat-ubuntu-24-04-cis
-  Date:               2026-12-12T04:59:42Z
+  Date:               2026-12-13T07:31:32Z
   Verify mode:        self-hosted
   OS:                 Ubuntu 24.04.5 LTS
   Kernel:             7.2.12-orbstack-00394-gbecdd6130068
   SELinux:            not present
   Secure Boot:        not EFI
-[ok 21:59:42] Environment recorded
+[ok 00:31:32] Environment recorded
 
 == Cluster ==
-[ok 21:59:42] cluster-info ok
+[ok 00:31:32] cluster-info ok
   Cluster nodes:      1
-[ok 21:59:42] cluster nodes accessible
+[ok 00:31:32] cluster nodes accessible
   Contract series:    3.x
   Contract install:   self-hosted
   Decks v0 support:   false
   Topology:           single-node (supported nodes 1-1)
   Topology support:   baseline
-[ok 21:59:43] Foundations contract marker present
-[ok 21:59:43] Cluster node count 1 matches the single-node contract
+[ok 00:31:33] Foundations contract marker present
+[ok 00:31:33] Cluster node count 1 matches the single-node contract
 
 == Hardening ==
-  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (9.7M, 6087 entries)
-[ok 21:59:43] API server audit logging active
-[ok 21:59:43] Audit policy file present
-[ok 21:59:43] Secrets encryption at rest enabled (encryption config present)
+  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (11M, 6312 entries)
+[ok 00:31:33] API server audit logging active
+[ok 00:31:33] Audit policy file present
+[ok 00:31:33] Secrets encryption at rest enabled (encryption config present)
 
 == Flux ==
-[ok 21:59:43] Flux check passed
-[ok 21:59:43] Flux installed
-[ok 21:59:43] Flux pods present
+[ok 00:31:34] Flux check passed
+[ok 00:31:34] Flux installed
+[ok 00:31:35] Flux pods present
 
 == Kyverno ==
-[ok 21:59:44] Kyverno installed
-[ok 21:59:44] Kyverno pods present
-[ok 21:59:44] Kyverno policies present
-[info 21:59:44] kyverno image: ghcr.io/kyverno/kyverno:v1.20.0
-[info 21:59:44] kyverno image: ghcr.io/kyverno/background-controller:v1.20.0
-[info 21:59:44] kyverno image: ghcr.io/kyverno/cleanup-controller:v1.20.0
-[info 21:59:44] kyverno image: ghcr.io/kyverno/reports-controller:v1.20.0
+[ok 00:31:35] Kyverno installed
+[ok 00:31:35] Kyverno pods present
+[ok 00:31:35] Kyverno policies present
+[info 00:31:35] kyverno image: ghcr.io/kyverno/kyverno:v1.20.0
+[info 00:31:35] kyverno image: ghcr.io/kyverno/background-controller:v1.20.0
+[info 00:31:35] kyverno image: ghcr.io/kyverno/cleanup-controller:v1.20.0
+[info 00:31:35] kyverno image: ghcr.io/kyverno/reports-controller:v1.20.0
 
 == GitOps Readiness ==
-[info 21:59:44] reading flux-system/rathsted-sync before the namespace label checks; the verdict is in the GitOps section
+[info 00:31:35] reading flux-system/rathsted-sync before the namespace label checks; the verdict is in the GitOps section
 
 == Namespace Jurisdiction Labels ==
 NAMESPACE                    OWNER          ENVIRONMENT    JURISDICTION OPERATOR-CONTROL   VERDICT
@@ -382,49 +382,49 @@ kube-public                  -              -              -            -       
 kube-system                  -              -              -            -                  system (excluded)
 kyverno                      -              -              -            -                  NON-CONFORMING
 [rathsted] jurisdiction audit: non-conforming: default flux-system kyverno
-[warn 21:59:44] Namespaces without the jurisdiction labels; warning only: no r3_jurisdiction is recorded in flux-system/rathsted-foundations-contract and no platform namespace declares a jurisdiction (strict with RATHSTED_JURISDICTION or --release; see docs/upgrade-guide.md)
-[warn 21:59:45] rathsted.io/operator-control is stamped foreign-provider, but no operator declared it (no r3_operator_control in flux-system/rathsted-foundations-contract); declare it with RATHSTED_OPERATOR_CONTROL at install
+[warn 00:31:36] Namespaces without the jurisdiction labels; warning only: no r3_jurisdiction is recorded in flux-system/rathsted-foundations-contract and no platform namespace declares a jurisdiction (strict with RATHSTED_JURISDICTION or --release; see docs/upgrade-guide.md)
+[warn 00:31:37] rathsted.io/operator-control is stamped foreign-provider, but no operator declared it (no r3_operator_control in flux-system/rathsted-foundations-contract); declare it with RATHSTED_OPERATOR_CONTROL at install
 
 == GitOps ==
-[ok 21:59:45] GitOps sync present
-[ok 21:59:45] Flux kustomizations listed
-[ok 21:59:45] Flux Git sources listed
-[ok 21:59:45] flux-system/rathsted-sync Ready, applied main@sha1:9b4ac81e98dbd08ed12478ef4c431d190c9c0ef8 (the current GitRepository/rathsted-foundations revision)
+[ok 00:31:37] GitOps sync present
+[ok 00:31:37] Flux kustomizations listed
+[ok 00:31:37] Flux Git sources listed
+[ok 00:31:37] flux-system/rathsted-sync Ready, applied main@sha1:d168bb399f6baeb2ce51d60104b13e15768e3c98 (the current GitRepository/rathsted-foundations revision)
 
 == Demo App ==
-[ok 21:59:45] Demo app objects present
-[ok 21:59:54] Demo app Ready
+[ok 00:31:37] Demo app objects present
+[ok 00:31:50] Demo app Ready
 [rathsted] waiting for flux-system/rathsted-apps to be Ready (up to 24 checks, 5s apart)
-[ok 22:00:00] flux-system/rathsted-apps Ready, applied main@sha1:9b4ac81e98dbd08ed12478ef4c431d190c9c0ef8 (the current GitRepository/rathsted-foundations revision)
-[ok 22:00:00] Signature policy installed
+[ok 00:31:56] flux-system/rathsted-apps Ready, applied main@sha1:d168bb399f6baeb2ce51d60104b13e15768e3c98 (the current GitRepository/rathsted-foundations revision)
+[ok 00:31:56] Signature policy installed
 
 == Supply Chain ==
-[ok 22:00:05] SBOM generated (local containerd)
-[skip 22:00:05] Cosign skipped (cosign.pub not configured; use --release to enforce)
+[ok 00:32:02] SBOM generated (local containerd)
+[skip 00:32:02] Cosign skipped (cosign.pub not configured; use --release to enforce)
 
 == Vulnerability Scan ==
   Results: /srv/rathsted-foundations/supply-chain/sbom/output/foundations-demo.grype.txt
   Critical: 44  High: 186
-[ok 22:01:31] Grype scan complete (informational; the High+ release gate applies under --release)
+[ok 00:33:57] Grype scan complete (informational; the High+ release gate applies under --release)
 
 == Negative Tests ==
-[ok 22:01:31] Kyverno webhooks detected, waiting 15s for policies to settle...
-[ok 22:01:46] Policy rejected as expected: default-namespace-pod.yaml
-[ok 22:01:46] Policy rejected as expected: disallowed-registry.yaml
-[ok 22:01:46] Policy rejected as expected: host-namespaces-pod.yaml
-[ok 22:01:46] Policy rejected as expected: hostpath-pod.yaml
-[ok 22:01:47] Policy rejected as expected: no-drop-capabilities-pod.yaml
-[ok 22:01:47] Policy rejected as expected: no-namespace-labels.yaml
-[ok 22:01:47] Policy rejected as expected: no-probes-pod.yaml
-[ok 22:01:47] Policy rejected as expected: no-resources-pod.yaml
-[ok 22:01:47] Policy rejected as expected: no-seccomp-pod.yaml
-[ok 22:01:47] Policy rejected as expected: privileged-pod.yaml
-[ok 22:01:47] Policy rejected as expected: readonly-rootfs-pod.yaml
-[ok 22:01:47] Policy rejected as expected: root-pod.yaml
-[ok 22:01:48] Policy rejected as expected: unsigned-image-pod.yaml
+[ok 00:33:57] Kyverno webhooks detected, waiting 15s for policies to settle...
+[ok 00:34:13] Policy rejected as expected: default-namespace-pod.yaml
+[ok 00:34:13] Policy rejected as expected: disallowed-registry.yaml
+[ok 00:34:13] Policy rejected as expected: host-namespaces-pod.yaml
+[ok 00:34:14] Policy rejected as expected: hostpath-pod.yaml
+[ok 00:34:14] Policy rejected as expected: no-drop-capabilities-pod.yaml
+[ok 00:34:14] Policy rejected as expected: no-namespace-labels.yaml
+[ok 00:34:15] Policy rejected as expected: no-probes-pod.yaml
+[ok 00:34:15] Policy rejected as expected: no-resources-pod.yaml
+[ok 00:34:15] Policy rejected as expected: no-seccomp-pod.yaml
+[ok 00:34:15] Policy rejected as expected: privileged-pod.yaml
+[ok 00:34:15] Policy rejected as expected: readonly-rootfs-pod.yaml
+[ok 00:34:16] Policy rejected as expected: root-pod.yaml
+[ok 00:34:17] Policy rejected as expected: unsigned-image-pod.yaml
 
 == Positive Admission Tests ==
-[skip 22:01:48] Positive admission tests skipped (use --release to enforce)
+[skip 00:34:17] Positive admission tests skipped (use --release to enforce)
 
 == Access Control (RBAC) ==
   ClusterRoleBindings + RoleBindings: 80
@@ -495,7 +495,7 @@ kyverno                      -              -              -            -       
     system:public-info-viewer
     system:service-account-issuer-discovery
     system:volume-scheduler
-[ok 22:01:48] RBAC snapshot recorded
+[ok 00:34:17] RBAC snapshot recorded
 
 == Network Policies ==
   NetworkPolicies across all namespaces: 4
@@ -503,17 +503,17 @@ kyverno                      -              -              -            -       
     flux-system          allow-egress
     flux-system          allow-scraping
     flux-system          allow-webhooks
-[ok 22:01:48] NetworkPolicy snapshot recorded
-[ok 22:01:48] every non-platform namespace has the default-deny NetworkPolicy
+[ok 00:34:17] NetworkPolicy snapshot recorded
+[ok 00:34:18] every non-platform namespace has the default-deny NetworkPolicy
 
 == Summary ==
   Passed:   41
   Warnings: 4
   Failed:   0
 
-[ok 22:01:48] Verification passed
+[ok 00:34:18] Verification passed
 [rathsted] E2E complete
-[rathsted 22:01:48] Host-side OrbStack E2E complete
+[rathsted 00:34:18] Host-side OrbStack E2E complete
 
 # Exit code: 0
-# Completed: 2026-12-12T05:01:48Z
+# Completed: 2026-12-13T07:34:18Z

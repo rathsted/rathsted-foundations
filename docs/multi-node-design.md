@@ -24,7 +24,7 @@ rules.
 
 ## Current Position
 
-Foundations 2.x is intentionally narrow:
+Foundations is intentionally narrow (2.x and 3.x alike):
 
 - single-node `k3s`
 - GitOps
@@ -33,7 +33,7 @@ Foundations 2.x is intentionally narrow:
 - SBOM generation
 
 That boundary was the right first release boundary. Multi-node is the next
-substrate expansion, not a correction to the 2.x baseline.
+substrate expansion, not a correction to the single-node baseline.
 
 ## First Supported Multi-Node Shape
 
@@ -112,7 +112,7 @@ include:
 - topology support level (`topology_support_level`)
 - supported node count range (`supported_node_min`, `supported_node_max`)
 - current install mode (`install_mode`)
-- whether Decks `v0` can consume the substrate (`decks_v0_supported`)
+- whether Decks `v0` can consume the substrate (`decks_v0_supported`; since 3.0 a legacy marker for the 2.x exception format, always `false`; Decks built for 3.x checks `foundations_series=3.x` and `policy_exception_support=true`)
 
 The verify path should also add:
 

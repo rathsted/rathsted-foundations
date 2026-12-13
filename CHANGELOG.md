@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [3.0.1] — 2026-12-13
+
+### Fixed
+- `docs/upgrade-guide.md` and `docs/multi-node-design.md` describe the contract's `decks_v0_supported` as a legacy marker for the 2.x exception format (always `false` on 3.x); Decks built for 3.x checks `foundations_series=3.x` and `policy_exception_support=true`.
+- `README.md` and `SECURITY.md` name 3.x as the supported line; 2.x is listed as frozen at 2.2.3.
+
 ## [3.0.0] — 2026-12-12
 
 ### Breaking

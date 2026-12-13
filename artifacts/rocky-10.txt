@@ -1,5 +1,5 @@
 # Rathsted Foundations — rocky:10 Compatibility Evidence
-# Date: 2026-12-12T04:40:02Z
+# Date: 2026-12-13T15:12:19Z
 # Source: bundle under test (in-VM Git repo; not github.com)
 #
 
@@ -7,12 +7,12 @@
 #   k3s=v1.35.9+k3s1  kyverno=v1.20.0  flux=2.9.6
 #   changed=2026-10-02/2026-12-08/2026-10-02
 
-[rathsted 21:40:02] Using VM: rathsted-compat-rocky-10
-[rathsted 21:40:02] Using image: rocky:10
-[rathsted 21:40:02] Repo: bundled tarball from invoking workspace
-[rathsted 21:40:02] Creating VM (rocky:10)...
-[rathsted 21:40:23] Installing prerequisites inside VM...
-Last metadata expiration check: 0:00:03 ago on Fri 11 Dec 2026 09:40:21 PM MST.
+[rathsted 08:12:19] Using VM: rathsted-compat-rocky-10
+[rathsted 08:12:19] Using image: rocky:10
+[rathsted 08:12:19] Repo: bundled tarball from invoking workspace
+[rathsted 08:12:19] Creating VM (rocky:10)...
+[rathsted 08:13:08] Installing prerequisites inside VM...
+Last metadata expiration check: 0:00:04 ago on Sun 13 Dec 2026 08:13:04 AM MST.
 Package curl-8.12.1-9.el10_3.aarch64 is already installed.
 Dependencies resolved.
 ================================================================================
@@ -100,79 +100,79 @@ Install  71 Packages
 Total download size: 17 M
 Installed size: 70 M
 Downloading Packages:
-(1/71): less-661-3.el10.aarch64.rpm             976 kB/s | 189 kB     00:00    
-(2/71): groff-base-1.23.0-10.el10.aarch64.rpm   5.4 MB/s | 1.1 MB     00:00    
-(3/71): make-4.4.1-9.el10.aarch64.rpm           2.8 MB/s | 587 kB     00:00    
-(4/71): which-2.21-44.el10_0.aarch64.rpm        1.1 MB/s |  41 kB     00:00    
-(5/71): ncurses-6.4-15.20240127.el10_1.aarch64. 8.1 MB/s | 412 kB     00:00    
-(6/71): git-2.52.1-1.el10_3.aarch64.rpm          11 kB/s |  39 kB     00:03    
-(7/71): git-core-2.52.1-1.el10_3.aarch64.rpm    1.2 MB/s | 5.2 MB     00:04    
-(8/71): perl-AutoLoader-5.74-515.el10_2.noarch.  21 kB/s |  20 kB     00:00    
-(9/71): perl-B-1.89-515.el10_2.aarch64.rpm      305 kB/s | 175 kB     00:00    
-(10/71): perl-Carp-1.54-511.el10.noarch.rpm      41 kB/s |  29 kB     00:00    
-(11/71): perl-Class-Struct-0.68-515.el10_2.noar  45 kB/s |  20 kB     00:00    
-(12/71): perl-Digest-1.20-511.el10.noarch.rpm    71 kB/s |  25 kB     00:00    
-(13/71): perl-Data-Dumper-2.189-512.el10.aarch6  53 kB/s |  55 kB     00:01    
-(14/71): git-core-doc-2.52.1-1.el10_3.noarch.rp 461 kB/s | 2.9 MB     00:06    
-(15/71): perl-Digest-MD5-2.59-6.el10.aarch64.rp  53 kB/s |  36 kB     00:00    
-(16/71): perl-Encode-3.21-511.el10.aarch64.rpm  6.1 MB/s | 1.0 MB     00:00    
-(17/71): perl-Error-0.17029-18.el10.noarch.rpm  106 kB/s |  40 kB     00:00    
-(18/71): perl-Exporter-5.78-511.el10.noarch.rpm 364 kB/s |  31 kB     00:00    
-(19/71): perl-Fcntl-1.18-515.el10_2.aarch64.rpm 274 kB/s |  28 kB     00:00    
-(20/71): perl-File-Basename-2.86-515.el10_2.noa 188 kB/s |  16 kB     00:00    
-(21/71): perl-File-Path-2.18-512.el10.noarch.rp 330 kB/s |  35 kB     00:00    
-(22/71): perl-File-Temp-0.231.100-512.el10.noar 266 kB/s |  59 kB     00:00    
-(23/71): perl-File-stat-1.14-515.el10_2.noarch. 181 kB/s |  15 kB     00:00    
-(24/71): perl-FileHandle-2.05-515.el10_2.noarch  86 kB/s |  14 kB     00:00    
-(25/71): perl-Getopt-Long-2.58-3.el10.noarch.rp 339 kB/s |  64 kB     00:00    
-(26/71): perl-Getopt-Std-1.14-515.el10_2.noarch 167 kB/s |  14 kB     00:00    
-(27/71): perl-Git-2.52.1-1.el10_3.noarch.rpm    253 kB/s |  36 kB     00:00    
-(28/71): perl-HTTP-Tiny-0.088-512.el10.noarch.r 426 kB/s |  56 kB     00:00    
-(29/71): perl-DynaLoader-1.56-515.el10_2.aarch6 7.7 kB/s |  24 kB     00:03    
-(30/71): perl-IO-1.55-515.el10_2.aarch64.rpm     68 kB/s |  76 kB     00:01    
-(31/71): perl-Errno-1.38-515.el10_2.aarch64.rpm 4.1 kB/s |  13 kB     00:03    
-(32/71): perl-IO-Socket-SSL-2.085-3.el10.noarch 984 kB/s | 229 kB     00:00    
-(33/71): perl-MIME-Base64-3.16-511.el10.aarch64 191 kB/s |  30 kB     00:00    
-(34/71): perl-IO-Socket-IP-0.42-512.el10.noarch  60 kB/s |  42 kB     00:00    
-(35/71): perl-Mozilla-CA-20231213-5.el10.noarch  43 kB/s |  14 kB     00:00    
-(36/71): perl-IPC-Open3-1.22-515.el10_2.noarch.  25 kB/s |  20 kB     00:00    
-(37/71): perl-NDBM_File-1.17-515.el10_2.aarch64  44 kB/s |  21 kB     00:00    
-(38/71): perl-Net-SSLeay-1.94-9.el10.aarch64.rp 589 kB/s | 355 kB     00:00    
-(39/71): perl-POSIX-2.20-515.el10_2.aarch64.rpm 121 kB/s |  95 kB     00:00    
-(40/71): perl-PathTools-3.91-512.el10.aarch64.r 109 kB/s |  88 kB     00:00    
-(41/71): perl-Pod-Escapes-1.07-511.el10.noarch.  36 kB/s |  20 kB     00:00    
-(42/71): perl-Pod-Perldoc-3.28.01-512.el10.noar 696 kB/s |  87 kB     00:00    
-(43/71): perl-Scalar-List-Utils-1.63-511.el10.a 413 kB/s |  71 kB     00:00    
-(44/71): perl-Pod-Usage-2.03-511.el10.noarch.rp 163 kB/s |  40 kB     00:00    
-(45/71): perl-Pod-Simple-3.45-511.el10.noarch.r 659 kB/s | 221 kB     00:00    
-(46/71): perl-Socket-2.038-511.el10.aarch64.rpm 669 kB/s |  55 kB     00:00    
-(47/71): perl-SelectSaver-1.02-515.el10_2.noarc  54 kB/s |  10 kB     00:00    
-(48/71): perl-Symbol-1.09-515.el10_2.noarch.rpm 140 kB/s |  13 kB     00:00    
-(49/71): perl-Term-Cap-1.18-511.el10.noarch.rpm 107 kB/s |  22 kB     00:00    
-(50/71): perl-Term-ANSIColor-5.01-512.el10.noar 204 kB/s |  48 kB     00:00    
-(51/71): perl-Storable-3.32-511.el10.aarch64.rp 266 kB/s |  97 kB     00:00    
-(52/71): perl-TermReadKey-2.38-24.el10.aarch64. 380 kB/s |  36 kB     00:00    
-(53/71): perl-Text-ParseWords-3.31-511.el10.noa  78 kB/s |  16 kB     00:00    
-(54/71): perl-Time-Local-1.350-511.el10.noarch. 226 kB/s |  34 kB     00:00    
-(55/71): perl-Text-Tabs+Wrap-2024.001-511.el10.  90 kB/s |  22 kB     00:00    
-(56/71): perl-Unicode-Normalize-1.32-511.el10.a 864 kB/s |  72 kB     00:00    
-(57/71): perl-base-2.27-515.el10_2.noarch.rpm    95 kB/s |  15 kB     00:00    
-(58/71): perl-constant-1.33-512.el10.noarch.rpm 223 kB/s |  23 kB     00:00    
-(59/71): perl-URI-5.27-4.el10_3.noarch.rpm      337 kB/s | 118 kB     00:00    
-(60/71): perl-if-0.61.000-515.el10_2.noarch.rpm  48 kB/s |  12 kB     00:00    
-(61/71): perl-interpreter-5.40.2-515.el10_2.aar 189 kB/s |  71 kB     00:00    
-(62/71): perl-lib-0.65-515.el10_2.aarch64.rpm    58 kB/s |  13 kB     00:00    
-(63/71): perl-libnet-3.15-512.el10.noarch.rpm   743 kB/s | 130 kB     00:00    
-(64/71): perl-locale-1.12-515.el10_2.noarch.rpm  78 kB/s |  12 kB     00:00    
-(65/71): perl-overload-1.37-515.el10_2.noarch.r 527 kB/s |  44 kB     00:00    
-(66/71): perl-mro-1.29-515.el10_2.aarch64.rpm   136 kB/s |  28 kB     00:00    
-(67/71): perl-overloading-0.02-515.el10_2.noarc 142 kB/s |  11 kB     00:00    
-(68/71): perl-podlators-5.01-511.el10.noarch.rp 1.5 MB/s | 126 kB     00:00    
-(69/71): perl-parent-0.241-512.el10.noarch.rpm   70 kB/s |  15 kB     00:00    
-(70/71): perl-vars-1.05-515.el10_2.noarch.rpm    82 kB/s |  11 kB     00:00    
-(71/71): perl-libs-5.40.2-515.el10_2.aarch64.rp 333 kB/s | 2.2 MB     00:06    
+(1/71): groff-base-1.23.0-10.el10.aarch64.rpm   1.7 MB/s | 1.1 MB     00:00    
+(2/71): less-661-3.el10.aarch64.rpm             272 kB/s | 189 kB     00:00    
+(3/71): ncurses-6.4-15.20240127.el10_1.aarch64. 2.8 MB/s | 412 kB     00:00    
+(4/71): make-4.4.1-9.el10.aarch64.rpm           727 kB/s | 587 kB     00:00    
+(5/71): which-2.21-44.el10_0.aarch64.rpm        332 kB/s |  41 kB     00:00    
+(6/71): git-2.52.1-1.el10_3.aarch64.rpm          13 kB/s |  39 kB     00:03    
+(7/71): git-core-doc-2.52.1-1.el10_3.noarch.rpm 835 kB/s | 2.9 MB     00:03    
+(8/71): perl-B-1.89-515.el10_2.aarch64.rpm      110 kB/s | 175 kB     00:01    
+(9/71): perl-AutoLoader-5.74-515.el10_2.noarch. 8.2 kB/s |  20 kB     00:02    
+(10/71): perl-Carp-1.54-511.el10.noarch.rpm      90 kB/s |  29 kB     00:00    
+(11/71): perl-Data-Dumper-2.189-512.el10.aarch6  58 kB/s |  55 kB     00:00    
+(12/71): perl-Class-Struct-0.68-515.el10_2.noar  11 kB/s |  20 kB     00:01    
+(13/71): perl-Digest-MD5-2.59-6.el10.aarch64.rp  79 kB/s |  36 kB     00:00    
+(14/71): perl-DynaLoader-1.56-515.el10_2.aarch6  44 kB/s |  24 kB     00:00    
+(15/71): git-core-2.52.1-1.el10_3.aarch64.rpm   639 kB/s | 5.2 MB     00:08    
+(16/71): perl-Errno-1.38-515.el10_2.aarch64.rpm  82 kB/s |  13 kB     00:00    
+(17/71): perl-Digest-1.20-511.el10.noarch.rpm    11 kB/s |  25 kB     00:02    
+(18/71): perl-Error-0.17029-18.el10.noarch.rpm   81 kB/s |  40 kB     00:00    
+(19/71): perl-Exporter-5.78-511.el10.noarch.rpm  32 kB/s |  31 kB     00:00    
+(20/71): perl-Fcntl-1.18-515.el10_2.aarch64.rpm  23 kB/s |  28 kB     00:01    
+(21/71): perl-Encode-3.21-511.el10.aarch64.rpm  333 kB/s | 1.0 MB     00:03    
+(22/71): perl-File-Basename-2.86-515.el10_2.noa 7.2 kB/s |  16 kB     00:02    
+(23/71): perl-File-Path-2.18-512.el10.noarch.rp  22 kB/s |  35 kB     00:01    
+(24/71): perl-File-stat-1.14-515.el10_2.noarch. 9.4 kB/s |  15 kB     00:01    
+(25/71): perl-File-Temp-0.231.100-512.el10.noar  27 kB/s |  59 kB     00:02    
+(26/71): perl-FileHandle-2.05-515.el10_2.noarch 7.9 kB/s |  14 kB     00:01    
+(27/71): perl-Getopt-Std-1.14-515.el10_2.noarch  13 kB/s |  14 kB     00:01    
+(28/71): perl-Getopt-Long-2.58-3.el10.noarch.rp  45 kB/s |  64 kB     00:01    
+(29/71): perl-Git-2.52.1-1.el10_3.noarch.rpm     27 kB/s |  36 kB     00:01    
+(30/71): perl-IO-Socket-IP-0.42-512.el10.noarch 201 kB/s |  42 kB     00:00    
+(31/71): perl-IO-1.55-515.el10_2.aarch64.rpm    280 kB/s |  76 kB     00:00    
+(32/71): perl-IPC-Open3-1.22-515.el10_2.noarch. 177 kB/s |  20 kB     00:00    
+(33/71): perl-IO-Socket-SSL-2.085-3.el10.noarch 786 kB/s | 229 kB     00:00    
+(34/71): perl-MIME-Base64-3.16-511.el10.aarch64 230 kB/s |  30 kB     00:00    
+(35/71): perl-Mozilla-CA-20231213-5.el10.noarch  65 kB/s |  14 kB     00:00    
+(36/71): perl-NDBM_File-1.17-515.el10_2.aarch64  96 kB/s |  21 kB     00:00    
+(37/71): perl-POSIX-2.20-515.el10_2.aarch64.rpm 302 kB/s |  95 kB     00:00    
+(38/71): perl-HTTP-Tiny-0.088-512.el10.noarch.r  36 kB/s |  56 kB     00:01    
+(39/71): perl-Net-SSLeay-1.94-9.el10.aarch64.rp 652 kB/s | 355 kB     00:00    
+(40/71): perl-PathTools-3.91-512.el10.aarch64.r 373 kB/s |  88 kB     00:00    
+(41/71): perl-Pod-Perldoc-3.28.01-512.el10.noar 122 kB/s |  87 kB     00:00    
+(42/71): perl-Pod-Simple-3.45-511.el10.noarch.r 305 kB/s | 221 kB     00:00    
+(43/71): perl-Pod-Escapes-1.07-511.el10.noarch.  20 kB/s |  20 kB     00:01    
+(44/71): perl-Pod-Usage-2.03-511.el10.noarch.rp 132 kB/s |  40 kB     00:00    
+(45/71): perl-Scalar-List-Utils-1.63-511.el10.a 198 kB/s |  71 kB     00:00    
+(46/71): perl-SelectSaver-1.02-515.el10_2.noarc  37 kB/s |  10 kB     00:00    
+(47/71): perl-Socket-2.038-511.el10.aarch64.rpm 150 kB/s |  55 kB     00:00    
+(48/71): perl-Storable-3.32-511.el10.aarch64.rp 196 kB/s |  97 kB     00:00    
+(49/71): perl-Symbol-1.09-515.el10_2.noarch.rpm  32 kB/s |  13 kB     00:00    
+(50/71): perl-TermReadKey-2.38-24.el10.aarch64.  41 kB/s |  36 kB     00:00    
+(51/71): perl-Term-ANSIColor-5.01-512.el10.noar  45 kB/s |  48 kB     00:01    
+(52/71): perl-Text-Tabs+Wrap-2024.001-511.el10.  93 kB/s |  22 kB     00:00    
+(53/71): perl-Time-Local-1.350-511.el10.noarch. 220 kB/s |  34 kB     00:00    
+(54/71): perl-URI-5.27-4.el10_3.noarch.rpm      366 kB/s | 118 kB     00:00    
+(55/71): perl-Term-Cap-1.18-511.el10.noarch.rpm  12 kB/s |  22 kB     00:01    
+(56/71): perl-Text-ParseWords-3.31-511.el10.noa  19 kB/s |  16 kB     00:00    
+(57/71): perl-base-2.27-515.el10_2.noarch.rpm    82 kB/s |  15 kB     00:00    
+(58/71): perl-constant-1.33-512.el10.noarch.rpm  65 kB/s |  23 kB     00:00    
+(59/71): perl-Unicode-Normalize-1.32-511.el10.a 178 kB/s |  72 kB     00:00    
+(60/71): perl-if-0.61.000-515.el10_2.noarch.rpm  59 kB/s |  12 kB     00:00    
+(61/71): perl-interpreter-5.40.2-515.el10_2.aar 355 kB/s |  71 kB     00:00    
+(62/71): perl-lib-0.65-515.el10_2.aarch64.rpm    71 kB/s |  13 kB     00:00    
+(63/71): perl-locale-1.12-515.el10_2.noarch.rpm  53 kB/s |  12 kB     00:00    
+(64/71): perl-libnet-3.15-512.el10.noarch.rpm   288 kB/s | 130 kB     00:00    
+(65/71): perl-mro-1.29-515.el10_2.aarch64.rpm   120 kB/s |  28 kB     00:00    
+(66/71): perl-overload-1.37-515.el10_2.noarch.r 175 kB/s |  44 kB     00:00    
+(67/71): perl-libs-5.40.2-515.el10_2.aarch64.rp 4.1 MB/s | 2.2 MB     00:00    
+(68/71): perl-overloading-0.02-515.el10_2.noarc  87 kB/s |  11 kB     00:00    
+(69/71): perl-parent-0.241-512.el10.noarch.rpm  133 kB/s |  15 kB     00:00    
+(70/71): perl-vars-1.05-515.el10_2.noarch.rpm    31 kB/s |  11 kB     00:00    
+(71/71): perl-podlators-5.01-511.el10.noarch.rp 258 kB/s | 126 kB     00:00    
 --------------------------------------------------------------------------------
-Total                                           845 kB/s |  17 MB     00:20     
+Total                                           758 kB/s |  17 MB     00:22     
 Running transaction check
 Transaction check succeeded.
 Running transaction test
@@ -328,9 +328,9 @@ Installed:
   which-2.21-44.el10_0.aarch64                                                  
 
 Complete!
-[rathsted 21:40:48] Copying local repo into VM rathsted-compat-rocky-10 (/srv/rathsted-foundations)...
-[rathsted 21:40:53] GitOps source: bundle tree 8161ade20a5913d93ba2b06e3cac070fae2035c2 (in-VM bare repo over ssh)
-[rathsted 21:40:53] Running E2E inside VM rathsted-compat-rocky-10...
+[rathsted 08:13:41] Copying local repo into VM rathsted-compat-rocky-10 (/srv/rathsted-foundations)...
+[rathsted 08:13:46] GitOps source: bundle tree 16cc8cf841ef4edca616cd73f29d66a07e540d0b (in-VM bare repo over ssh)
+[rathsted 08:13:46] Running E2E inside VM rathsted-compat-rocky-10...
 vm.overcommit_memory = 0
 vm.panic_on_oom = 0
 kernel.panic = 0
@@ -525,37 +525,6 @@ validatingpolicy.policies.kyverno.io/restrict-hostpath created
 validatingpolicy.policies.kyverno.io/restrict-hostpath-replicationcontrollers created
 validatingpolicy.policies.kyverno.io/restrict-registries created
 validatingpolicy.policies.kyverno.io/restrict-registries-replicationcontrollers created
-[rathsted] Policies not all listed yet; retrying in 10s...
-[rathsted] policies_present: missing policies:
-drop-all-capabilities-require-drop-all
-require-namespace-labels-stamp-operator-control
-[rathsted] Policy apply attempt 2/10 (timeout 60s)...
-generatingpolicy.policies.kyverno.io/baseline-networkpolicy unchanged
-imagevalidatingpolicy.policies.kyverno.io/require-signed-images unchanged
-mutatingpolicy.policies.kyverno.io/require-namespace-labels-stamp-operator-control unchanged
-validatingpolicy.policies.kyverno.io/disallow-host-namespaces unchanged
-validatingpolicy.policies.kyverno.io/disallow-host-namespaces-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/disallow-privileged unchanged
-validatingpolicy.policies.kyverno.io/disallow-privileged-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/drop-all-capabilities-require-drop-all unchanged
-validatingpolicy.policies.kyverno.io/drop-all-capabilities-require-drop-all-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/drop-all-capabilities-restrict-added unchanged
-validatingpolicy.policies.kyverno.io/drop-all-capabilities-restrict-added-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/require-namespace-labels unchanged
-validatingpolicy.policies.kyverno.io/require-non-root unchanged
-validatingpolicy.policies.kyverno.io/require-non-root-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/require-probes unchanged
-validatingpolicy.policies.kyverno.io/require-readonly-rootfs unchanged
-validatingpolicy.policies.kyverno.io/require-readonly-rootfs-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/require-resources unchanged
-validatingpolicy.policies.kyverno.io/require-resources-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/require-seccomp unchanged
-validatingpolicy.policies.kyverno.io/require-seccomp-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/restrict-ephemeral-containers unchanged
-validatingpolicy.policies.kyverno.io/restrict-hostpath unchanged
-validatingpolicy.policies.kyverno.io/restrict-hostpath-replicationcontrollers unchanged
-validatingpolicy.policies.kyverno.io/restrict-registries unchanged
-validatingpolicy.policies.kyverno.io/restrict-registries-replicationcontrollers unchanged
 [rathsted] Using default policies (run 'make configure' to customize registry/image signing).
 [rathsted] WARNING: RATHSTED_OPERATOR_CONTROL is not set, so require-namespace-labels stamps rathsted.io/operator-control=foreign-provider on every namespace.
 [rathsted] WARNING: the tracked policy's value is foreign-provider, written for Rathsted's reference deployment; it is not a fact about this cluster.
@@ -581,48 +550,48 @@ kustomization.kustomize.toolkit.fluxcd.io/rathsted-apps created
 == Environment ==
   Foundations version: untagged
   Hostname:           rathsted-compat-rocky-10
-  Date:               2026-12-12T04:42:53Z
+  Date:               2026-12-13T15:15:31Z
   Verify mode:        self-hosted
   OS:                 Rocky Linux 10.3 (Red Quartz)
   Kernel:             7.2.12-orbstack-00394-gbecdd6130068
   SELinux:            Disabled
   Secure Boot:        not EFI
-[ok 21:42:53] Environment recorded
+[ok 08:15:31] Environment recorded
 
 == Cluster ==
-[ok 21:42:53] cluster-info ok
+[ok 08:15:32] cluster-info ok
   Cluster nodes:      1
-[ok 21:42:53] cluster nodes accessible
+[ok 08:15:32] cluster nodes accessible
   Contract series:    3.x
   Contract install:   self-hosted
   Decks v0 support:   false
   Topology:           single-node (supported nodes 1-1)
   Topology support:   baseline
-[ok 21:42:54] Foundations contract marker present
-[ok 21:42:54] Cluster node count 1 matches the single-node contract
+[ok 08:15:33] Foundations contract marker present
+[ok 08:15:33] Cluster node count 1 matches the single-node contract
 
 == Hardening ==
-  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (12M, 6945 entries)
-[ok 21:42:54] API server audit logging active
-[ok 21:42:54] Audit policy file present
-[ok 21:42:54] Secrets encryption at rest enabled (encryption config present)
+  Audit log: /var/lib/rancher/k3s/server/logs/audit.log (9.9M, 6146 entries)
+[ok 08:15:33] API server audit logging active
+[ok 08:15:33] Audit policy file present
+[ok 08:15:33] Secrets encryption at rest enabled (encryption config present)
 
 == Flux ==
-[ok 21:42:55] Flux check passed
-[ok 21:42:56] Flux installed
-[ok 21:42:56] Flux pods present
+[ok 08:15:33] Flux check passed
+[ok 08:15:33] Flux installed
+[ok 08:15:33] Flux pods present
 
 == Kyverno ==
-[ok 21:42:56] Kyverno installed
-[ok 21:42:56] Kyverno pods present
-[ok 21:42:57] Kyverno policies present
-[info 21:42:57] kyverno image: ghcr.io/kyverno/kyverno:v1.20.0
-[info 21:42:57] kyverno image: ghcr.io/kyverno/background-controller:v1.20.0
-[info 21:42:57] kyverno image: ghcr.io/kyverno/cleanup-controller:v1.20.0
-[info 21:42:57] kyverno image: ghcr.io/kyverno/reports-controller:v1.20.0
+[ok 08:15:33] Kyverno installed
+[ok 08:15:33] Kyverno pods present
+[ok 08:15:33] Kyverno policies present
+[info 08:15:34] kyverno image: ghcr.io/kyverno/kyverno:v1.20.0
+[info 08:15:34] kyverno image: ghcr.io/kyverno/background-controller:v1.20.0
+[info 08:15:34] kyverno image: ghcr.io/kyverno/cleanup-controller:v1.20.0
+[info 08:15:34] kyverno image: ghcr.io/kyverno/reports-controller:v1.20.0
 
 == GitOps Readiness ==
-[info 21:42:57] reading flux-system/rathsted-sync before the namespace label checks; the verdict is in the GitOps section
+[info 08:15:34] reading flux-system/rathsted-sync before the namespace label checks; the verdict is in the GitOps section
 
 == Namespace Jurisdiction Labels ==
 NAMESPACE                    OWNER          ENVIRONMENT    JURISDICTION OPERATOR-CONTROL   VERDICT
@@ -634,49 +603,49 @@ kube-public                  -              -              -            -       
 kube-system                  -              -              -            -                  system (excluded)
 kyverno                      -              -              -            -                  NON-CONFORMING
 [rathsted] jurisdiction audit: non-conforming: default flux-system kyverno
-[warn 21:42:58] Namespaces without the jurisdiction labels; warning only: no r3_jurisdiction is recorded in flux-system/rathsted-foundations-contract and no platform namespace declares a jurisdiction (strict with RATHSTED_JURISDICTION or --release; see docs/upgrade-guide.md)
-[warn 21:42:58] rathsted.io/operator-control is stamped foreign-provider, but no operator declared it (no r3_operator_control in flux-system/rathsted-foundations-contract); declare it with RATHSTED_OPERATOR_CONTROL at install
+[warn 08:15:34] Namespaces without the jurisdiction labels; warning only: no r3_jurisdiction is recorded in flux-system/rathsted-foundations-contract and no platform namespace declares a jurisdiction (strict with RATHSTED_JURISDICTION or --release; see docs/upgrade-guide.md)
+[warn 08:15:35] rathsted.io/operator-control is stamped foreign-provider, but no operator declared it (no r3_operator_control in flux-system/rathsted-foundations-contract); declare it with RATHSTED_OPERATOR_CONTROL at install
 
 == GitOps ==
-[ok 21:42:58] GitOps sync present
-[ok 21:42:58] Flux kustomizations listed
-[ok 21:42:58] Flux Git sources listed
-[ok 21:42:59] flux-system/rathsted-sync Ready, applied main@sha1:ebbca15ae59e99d331625685deac5c02d889bd1e (the current GitRepository/rathsted-foundations revision)
+[ok 08:15:35] GitOps sync present
+[ok 08:15:35] Flux kustomizations listed
+[ok 08:15:35] Flux Git sources listed
+[ok 08:15:35] flux-system/rathsted-sync Ready, applied main@sha1:783e8c9e4f7e8d51982e246bac091bf32f82e542 (the current GitRepository/rathsted-foundations revision)
 
 == Demo App ==
-[ok 21:42:59] Demo app objects present
-[ok 21:43:07] Demo app Ready
+[ok 08:15:35] Demo app objects present
+[ok 08:15:43] Demo app Ready
 [rathsted] waiting for flux-system/rathsted-apps to be Ready (up to 24 checks, 5s apart)
-[ok 21:43:12] flux-system/rathsted-apps Ready, applied main@sha1:ebbca15ae59e99d331625685deac5c02d889bd1e (the current GitRepository/rathsted-foundations revision)
-[ok 21:43:13] Signature policy installed
+[ok 08:15:49] flux-system/rathsted-apps Ready, applied main@sha1:783e8c9e4f7e8d51982e246bac091bf32f82e542 (the current GitRepository/rathsted-foundations revision)
+[ok 08:15:49] Signature policy installed
 
 == Supply Chain ==
-[ok 21:43:17] SBOM generated (local containerd)
-[skip 21:43:17] Cosign skipped (cosign.pub not configured; use --release to enforce)
+[ok 08:15:54] SBOM generated (local containerd)
+[skip 08:15:54] Cosign skipped (cosign.pub not configured; use --release to enforce)
 
 == Vulnerability Scan ==
   Results: /srv/rathsted-foundations/supply-chain/sbom/output/foundations-demo.grype.txt
   Critical: 44  High: 186
-[ok 21:45:08] Grype scan complete (informational; the High+ release gate applies under --release)
+[ok 08:17:44] Grype scan complete (informational; the High+ release gate applies under --release)
 
 == Negative Tests ==
-[ok 21:45:08] Kyverno webhooks detected, waiting 15s for policies to settle...
-[ok 21:45:23] Policy rejected as expected: default-namespace-pod.yaml
-[ok 21:45:23] Policy rejected as expected: disallowed-registry.yaml
-[ok 21:45:23] Policy rejected as expected: host-namespaces-pod.yaml
-[ok 21:45:24] Policy rejected as expected: hostpath-pod.yaml
-[ok 21:45:24] Policy rejected as expected: no-drop-capabilities-pod.yaml
-[ok 21:45:24] Policy rejected as expected: no-namespace-labels.yaml
-[ok 21:45:24] Policy rejected as expected: no-probes-pod.yaml
-[ok 21:45:24] Policy rejected as expected: no-resources-pod.yaml
-[ok 21:45:24] Policy rejected as expected: no-seccomp-pod.yaml
-[ok 21:45:24] Policy rejected as expected: privileged-pod.yaml
-[ok 21:45:24] Policy rejected as expected: readonly-rootfs-pod.yaml
-[ok 21:45:25] Policy rejected as expected: root-pod.yaml
-[ok 21:45:25] Policy rejected as expected: unsigned-image-pod.yaml
+[ok 08:17:46] Kyverno webhooks detected, waiting 15s for policies to settle...
+[ok 08:18:01] Policy rejected as expected: default-namespace-pod.yaml
+[ok 08:18:02] Policy rejected as expected: disallowed-registry.yaml
+[ok 08:18:02] Policy rejected as expected: host-namespaces-pod.yaml
+[ok 08:18:03] Policy rejected as expected: hostpath-pod.yaml
+[ok 08:18:03] Policy rejected as expected: no-drop-capabilities-pod.yaml
+[ok 08:18:03] Policy rejected as expected: no-namespace-labels.yaml
+[ok 08:18:04] Policy rejected as expected: no-probes-pod.yaml
+[ok 08:18:04] Policy rejected as expected: no-resources-pod.yaml
+[ok 08:18:05] Policy rejected as expected: no-seccomp-pod.yaml
+[ok 08:18:05] Policy rejected as expected: privileged-pod.yaml
+[ok 08:18:05] Policy rejected as expected: readonly-rootfs-pod.yaml
+[ok 08:18:06] Policy rejected as expected: root-pod.yaml
+[ok 08:18:06] Policy rejected as expected: unsigned-image-pod.yaml
 
 == Positive Admission Tests ==
-[skip 21:45:25] Positive admission tests skipped (use --release to enforce)
+[skip 08:18:06] Positive admission tests skipped (use --release to enforce)
 
 == Access Control (RBAC) ==
   ClusterRoleBindings + RoleBindings: 80
@@ -747,7 +716,7 @@ kyverno                      -              -              -            -       
     system:public-info-viewer
     system:service-account-issuer-discovery
     system:volume-scheduler
-[ok 21:45:26] RBAC snapshot recorded
+[ok 08:18:07] RBAC snapshot recorded
 
 == Network Policies ==
   NetworkPolicies across all namespaces: 4
@@ -755,17 +724,17 @@ kyverno                      -              -              -            -       
     flux-system          allow-egress
     flux-system          allow-scraping
     flux-system          allow-webhooks
-[ok 21:45:26] NetworkPolicy snapshot recorded
-[ok 21:45:26] every non-platform namespace has the default-deny NetworkPolicy
+[ok 08:18:07] NetworkPolicy snapshot recorded
+[ok 08:18:07] every non-platform namespace has the default-deny NetworkPolicy
 
 == Summary ==
   Passed:   41
   Warnings: 4
   Failed:   0
 
-[ok 21:45:26] Verification passed
+[ok 08:18:07] Verification passed
 [rathsted] E2E complete
-[rathsted 21:45:26] Host-side OrbStack E2E complete
+[rathsted 08:18:07] Host-side OrbStack E2E complete
 
 # Exit code: 0
-# Completed: 2026-12-12T04:45:26Z
+# Completed: 2026-12-13T15:18:07Z

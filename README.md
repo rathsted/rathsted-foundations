@@ -1,6 +1,6 @@
 # Rathsted Foundations
 
-Rathsted Foundations is a Kubernetes baseline for teams that need infrastructure they can control, explain, and defend under customer, jurisdictional, or audit pressure. `2.x` is a stable, single-node release with explicit boundaries: GitOps, policy enforcement, signed artifacts, and SBOM generation in a small, opinionated stack. It helps teams set up a controlled baseline, but the sovereignty of the overall environment still depends on where and how you host it.
+Rathsted Foundations is a Kubernetes baseline for teams that need infrastructure they can control, explain, and defend under customer, jurisdictional, or audit pressure. `3.x` is a stable, single-node release with explicit boundaries: GitOps, policy enforcement, signed artifacts, and SBOM generation in a small, opinionated stack. It helps teams set up a controlled baseline, but the sovereignty of the overall environment still depends on where and how you host it.
 
 ## Who It Helps
 - Teams deploying into customer-owned or regulator-sensitive environments
@@ -19,7 +19,7 @@ Rathsted Foundations is a Kubernetes baseline for teams that need infrastructure
 - SBOM generation with Syft (optional vulnerability scan via Grype)
 - A demo workload and an optional app‑runtime profile
 
-## Product Promise For `2.x`
+## Product Promise For `3.x`
 - Stable, tag-based single-node baseline
 - Primary supported path on Ubuntu 26.04; Ubuntu 22.04 and 24.04 stay supported
 - Validated compatibility paths for Debian 12, Rocky Linux 9, and Ubuntu 24.04 CIS
@@ -122,7 +122,7 @@ Optional on the workstation:
 
 ## Proposed Docs
 
-These documents are public because they explain the intended direction of policy-pack management, but they are not part of the shipped `2.x` operator surface:
+These documents are public because they explain the intended direction of policy-pack management, but they are not part of the shipped `3.x` operator surface:
 
 | Document | Why it exists |
 |----------|---------------|
@@ -148,7 +148,7 @@ These documents are public because they explain the intended direction of policy
 
 ## Scope Boundaries
 
-What `2.x` does not include:
+What `3.x` does not include:
 
 - No multi-node HA or disaster recovery
 - No secrets lifecycle or rotation tooling (k3s encryption at rest is enabled; for GitOps secrets, use SOPS/age)

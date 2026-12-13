@@ -44,7 +44,7 @@ Behaviour changes to expect:
 - **A Namespace can now be created without its default-deny NetworkPolicy** if Kyverno is down at that moment (the GeneratingPolicy webhook fails open). `verify.sh` warns about it by name. See `docs/known-risks.md` #8.
 - First signature check after Kyverno starts can take longer; the image policy's webhook timeout is 30 seconds.
 
-Tooling that reads the contract (`flux-system/rathsted-foundations-contract`) and requires `foundations_series` to be `2.x`, or `decks_v0_supported` to be `true`, now refuses a 3.0 cluster on purpose: released Decks carry PolicyExceptions in the 2.x format, which Kyverno 1.20 does not honour. Such tooling must accept `3.x` once its exceptions are converted.
+Tooling that reads the contract (`flux-system/rathsted-foundations-contract`) and requires `foundations_series` to be `2.x`, or `decks_v0_supported` to be `true`, now refuses a 3.0 cluster on purpose: PolicyExceptions in the 2.x format are not honoured by Kyverno 1.20. Such tooling must accept `3.x` once its exceptions are converted. `decks_v0_supported` is a legacy marker for that 2.x exception format and is always `false` on 3.x; Decks built for 3.x checks `foundations_series=3.x` and `policy_exception_support=true` instead.
 
 ### Steps
 
